@@ -534,28 +534,37 @@
         .meo-btn.on { background: #fb8c00; border-color: #fb8c00; color: #fff; }
         #meoPanel { padding: 12px 14px 2px; border-top: 1px dashed var(--border); margin-top: 10px; }
         .meo-panel-title { font-size: 0.82rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 8px; }
-        .meo-counts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-        .meo-cnt { display: flex; align-items: center; gap: 5px; background: #f2f7fb; border: 1px solid #dbe4ec; border-radius: 999px; padding: 5px 10px; }
-        .meo-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-        .meo-cnt-n { font-weight: 800; font-size: 0.9rem; color: var(--navy-dark); }
-        .meo-cnt-l { font-size: 0.68rem; color: var(--text-sub); font-weight: 600; }
-        .meo-item { display: flex; gap: 8px; align-items: flex-start; padding: 8px 6px; border-top: 1px solid #eef3f7; cursor: pointer; }
-        .meo-badge { flex: none; color: #fff; font-weight: 800; font-size: 0.72rem; border-radius: 6px; padding: 2px 7px; margin-top: 1px; }
-        .meo-item-main { display: flex; flex-direction: column; min-width: 0; }
-        .meo-item-name { font-weight: 700; font-size: 0.85rem; color: var(--text-main); }
-        .meo-item-sub { font-size: 0.7rem; color: var(--text-sub); }
-        .meo-empty { font-size: 0.78rem; color: var(--text-sub); padding: 6px 2px; }
-        .meo-foot { font-size: 0.68rem; color: #999; padding: 8px 2px 4px; }
-        #meoDetail { background: #fdf6ec; border: 1px solid #f0dfc0; border-radius: 12px; padding: 10px 12px; margin: 8px 0 4px; }
-        .meo-d-head { font-weight: 800; font-size: 0.9rem; color: var(--navy-dark); margin-bottom: 6px; }
-        .meo-d-row { display: flex; gap: 8px; font-size: 0.78rem; padding: 2px 0; }
-        .meo-d-row span { flex: none; width: 44px; color: var(--text-sub); font-weight: 600; }
+        .meo-panel-date { font-size: 0.68rem; color: var(--text-sub); font-weight: 600; margin-left: 6px; }
+        .meo-stats { display: flex; gap: 8px; margin-bottom: 8px; }
+        .meo-stat { flex: 1; border: 1px solid #dbe4ec; border-radius: 12px; padding: 8px 4px; text-align: center; background: #fff; }
+        .meo-stat-n { font-size: 1.2rem; font-weight: 800; line-height: 1.1; }
+        .meo-stat-l { font-size: 0.6rem; color: var(--text-sub); font-weight: 700; margin-top: 2px; }
+        .meo-progbar { height: 6px; border-radius: 99px; background: #eef3f7; overflow: hidden; margin: 4px 0; }
+        .meo-progbar i { display: block; height: 100%; background: #fb8c00; border-radius: 99px; }
+        .meo-prog { font-size: 0.7rem; color: var(--text-sub); margin-bottom: 10px; }
+        .meo-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 2px; }
+        .meo-chip { border: 1px solid #dbe4ec; background: #fff; color: var(--text-sub); border-radius: 999px; padding: 5px 11px; font-size: 0.72rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .meo-chip.on { background: #fb8c00; border-color: #fb8c00; color: #fff; }
+        .meo-sec { font-size: 0.7rem; font-weight: 800; color: var(--text-sub); letter-spacing: 0.04em; margin: 12px 0 0; display: flex; align-items: center; gap: 6px; }
+        .meo-sec .meo-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+        .meo-item { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; background: none; border: none; border-top: 1px solid #eef3f7; padding: 10px 2px; cursor: pointer; font-family: inherit; }
+        .meo-badge { flex: none; width: 24px; height: 24px; color: #fff; font-weight: 800; font-size: 0.78rem; border-radius: 7px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+        .meo-item-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .meo-item-name { font-weight: 700; font-size: 0.92rem; color: var(--text-main); line-height: 1.3; }
+        .meo-item-sub { font-size: 0.72rem; color: var(--text-sub); margin-top: 2px; line-height: 1.45; }
+        .meo-chev { flex: none; color: var(--text-sub); font-size: 0.7rem; margin-top: 5px; }
+        .meo-detail { border: 1px solid #e6edf3; background: #f7fafc; border-radius: 12px; padding: 10px 12px; margin: 0 0 8px 34px; }
+        .meo-d-row { display: flex; gap: 8px; font-size: 0.78rem; padding: 2.5px 0; line-height: 1.5; }
+        .meo-d-row span { flex: none; width: 44px; color: var(--text-sub); font-weight: 700; }
         .meo-d-row b { font-weight: 600; color: var(--text-main); word-break: break-all; }
-        .meo-d-note { font-size: 0.75rem; color: #7a5b21; background: #fff; border-radius: 8px; padding: 7px 9px; margin-top: 7px; line-height: 1.5; }
+        .meo-d-note { font-size: 0.75rem; color: #7a5b21; background: #fff; border: 1px solid #f0e3c2; border-radius: 8px; padding: 7px 9px; margin-top: 7px; line-height: 1.55; }
+        .meo-glink { display: inline-block; margin-top: 8px; font-size: 0.78rem; font-weight: 700; color: #1a73e8; text-decoration: none; }
+        .meo-empty { font-size: 0.78rem; color: var(--text-sub); padding: 6px 2px; }
         .meo-card-badge { display: inline-block; color: #fff; font-size: 0.68rem; font-weight: 700; border-radius: 999px; padding: 3px 9px; margin-top: 5px; }
         /* MEOモード時：パネルを画面内に収めてスクロール可能にし、地図側の切替バー（両方/見込みのみ/顧客のみ）を隠す */
         body.meo-on .panel { max-height: calc(100dvh - 84px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
         body.meo-on .prospect-bar, body.meo-on .prospect-restore { display: none !important; }
+        body.meo-on #result-area { display: none !important; }
     </style>
 </head>
 <body>
@@ -609,11 +618,12 @@
 
 
         <div id="meoPanel" style="display:none;">
-            <div class="meo-panel-title">MEO判定（Googleビジネスプロフィール）</div>
-            <div class="meo-counts" id="meoCounts"></div>
+            <div class="meo-panel-title">MEO判定<span class="meo-panel-date" id="meoDate"></span></div>
+            <div class="meo-stats" id="meoStats"></div>
+            <div class="meo-progbar"><i id="meoProgFill" style="width:0%"></i></div>
+            <div class="meo-prog" id="meoProg"></div>
+            <div class="meo-chips" id="meoChips"></div>
             <div id="meoList"></div>
-            <div id="meoDetail" style="display:none;"></div>
-            <div class="meo-foot" id="meoFoot"></div>
         </div>
         </div>
         
@@ -799,6 +809,8 @@
     let meoMode = false;
     let meoEntries = [];
     let meoLoaded = false;
+    let meoRepFilter = "全員";
+    let meoOpenKey = null;
     let meoByR = new Map();
     let meoByPid = new Map();
     let meoMatchCache = new Map();
@@ -832,8 +844,26 @@
         let hit = null;
         if(c.r_code && meoByR.has(String(c.r_code))) hit = meoByR.get(String(c.r_code));
         if(!hit) hit = meoEntries.find(e => meoNameAddrMatch(e, c.name, (c.address || "") + (c.building || ""), c.tel)) || null;
+        if(!hit) {
+            // 電話番号が完全一致し、市区町村キーも一致すれば照合する（店名表記ゆれ・Rコード変更への保険）
+            const ct = digitsOf(c.tel || "");
+            if(ct) {
+                const ck = meoCityKey(c.address || "");
+                hit = meoEntries.find(e => {
+                    const et = digitsOf(e.tel || "");
+                    if(!et || et !== ct) return false;
+                    const ek = meoCityKey(e.address || "");
+                    return !!(ck && ek && (ck === ek || ck.includes(ek) || ek.includes(ck) || (ck.length >= 5 && ek.length >= 5 && ck.slice(0, 5) === ek.slice(0, 5))));
+                }) || null;
+            }
+        }
         meoMatchCache.set(key, hit);
         return hit;
+    }
+    function meoCityKey(addr) {
+        let a = normalize(addr || "").replace(/^(北海道|青森県|岩手県|宮城県|秋田県|山形県|福島県|茨城県|栃木県|群馬県|埼玉県|千葉県|東京都|神奈川県|新潟県|富山県|石川県|福井県|山梨県|長野県|岐阜県|静岡県|愛知県|三重県|滋賀県|京都府|大阪府|兵庫県|奈良県|和歌山県|鳥取県|島根県|岡山県|広島県|山口県|徳島県|香川県|愛媛県|高知県|福岡県|佐賀県|長崎県|熊本県|大分県|宮崎県|鹿児島県|沖縄県)/, "");
+        const m = a.match(/^[^0-9０-９]*/);
+        return m ? m[0] : "";
     }
     function meoEntryForProspect(p) {
         if(!meoEntries.length || !p) return null;
@@ -881,52 +911,82 @@
     function meoMatchedRecord(e) {
         const c = db.find(x => meoEntryForCustomer(x) === e);
         if(c) return { kind: "顧客", rec: c };
-        const p = prospects.find(x => meoEntryForProspect(x) === e);
-        if(p) return { kind: "見込み", rec: p };
         return null;
     }
+    function meoCustomerEntries() { return meoEntries.filter(e => !e.prospect_id); }
+    function meoEntryKey(e) { return e.r_code ? "r|" + e.r_code : "n|" + (e.name || ""); }
     function renderMeoPanel() {
-        const countsEl = document.getElementById('meoCounts');
+        const statsEl = document.getElementById('meoStats');
         const listEl = document.getElementById('meoList');
-        if(!countsEl || !listEl) return;
+        if(!statsEl || !listEl) return;
+        const entries = meoCustomerEntries();
         const cnt = { A: 0, B: 0, C: 0 };
-        meoEntries.forEach(e => { if(cnt[e.status] !== undefined) cnt[e.status]++; });
-        let matched = 0;
-        const matchedMap = new Map();
-        meoEntries.forEach((e, i) => { const mm = meoMatchedRecord(e); matchedMap.set(i, mm); if(mm) matched++; });
-        const total = db.length + (prospectsLoaded ? prospects.length : 0);
-        const unknown = Math.max(0, total - matched);
-        countsEl.innerHTML = ["A", "B", "C"].map(s => `<div class="meo-cnt"><span class="meo-dot" style="background:${MEO_COLORS[s]}"></span><span class="meo-cnt-n">${cnt[s]}</span><span class="meo-cnt-l">${s === "A" ? "マップ未登録" : s === "B" ? "オーナー未登録" : "登録済み"}</span></div>`).join("") + `<div class="meo-cnt"><span class="meo-dot" style="background:#b0bec5"></span><span class="meo-cnt-n">${unknown}</span><span class="meo-cnt-l">未調査</span></div>`;
-        const foot = document.getElementById('meoFoot');
-        if(foot) foot.innerText = `判定済み ${meoEntries.length} 件（うちピン照合 ${matched} 件）／対象 ${total} 件（顧客 ${db.length} ＋ 見込み ${prospectsLoaded ? prospects.length : 0}）`;
-        if(!meoEntries.length) { listEl.innerHTML = `<div class="meo-empty">${meoLoaded ? "meo.json に判定データがまだありません" : "meo.json を読み込めませんでした（通常機能には影響しません）"}</div>`; return; }
+        entries.forEach(e => { if(cnt[e.status] !== undefined) cnt[e.status]++; });
+        const shortL = { A: "マップ未登録", B: "オーナー未登録", C: "登録済み" };
+        statsEl.innerHTML = ["A", "B", "C"].map(st => `<div class="meo-stat"><div class="meo-stat-n" style="color:${MEO_COLORS[st]}">${cnt[st]}</div><div class="meo-stat-l">${st} ${shortL[st]}</div></div>`).join("");
+        const dateEl = document.getElementById('meoDate');
+        if(dateEl) { const ds = entries.map(e => e.checked_at || "").filter(Boolean).sort(); dateEl.innerText = ds.length ? ds[ds.length - 1] + " 時点" : ""; }
+        const target = db.length;
+        const progEl = document.getElementById('meoProg');
+        if(progEl) progEl.innerText = `調査済み ${entries.length}件 ／ 対象 ${target.toLocaleString()}件`;
+        const fillEl = document.getElementById('meoProgFill');
+        if(fillEl) fillEl.style.width = (target ? Math.max(1, Math.round(entries.length / target * 100)) : 0) + "%";
+        const chipsEl = document.getElementById('meoChips');
+        if(chipsEl) {
+            const reps = ["全員"];
+            entries.forEach(e => { if(e.rep_name && !reps.includes(e.rep_name)) reps.push(e.rep_name); });
+            if(!reps.includes(meoRepFilter)) meoRepFilter = "全員";
+            chipsEl.innerHTML = "";
+            reps.forEach(r => {
+                const b = document.createElement('button');
+                b.className = 'meo-chip' + (meoRepFilter === r ? ' on' : '');
+                b.innerText = r;
+                b.onclick = () => { meoRepFilter = r; renderMeoPanel(); };
+                chipsEl.appendChild(b);
+            });
+        }
+        if(!entries.length) { listEl.innerHTML = `<div class="meo-empty">${meoLoaded ? "meo.json に判定データがまだありません" : "meo.json を読み込めませんでした（通常機能には影響しません）"}</div>`; return; }
         listEl.innerHTML = "";
-        meoEntries.forEach((e, i) => {
-            const mm = matchedMap.get(i);
-            const div = document.createElement('div');
-            div.className = 'meo-item';
-            div.innerHTML = `<span class="meo-badge" style="background:${MEO_COLORS[e.status] || "#999"}">${meoEsc(e.status)}</span><span class="meo-item-main"><span class="meo-item-name">${meoEsc(e.name)}</span><span class="meo-item-sub">${meoEsc(MEO_LABELS[e.status] || "")}${e.checked_at ? " ・ " + meoEsc(e.checked_at) + "確認" : ""}${e.reviews != null ? " ・ 口コミ" + e.reviews + "件" : ""}${e.rep_name ? " ・ " + meoEsc(e.rep_name) : ""}${mm ? "" : " ・ 一覧のみ（ピン照合なし）"}</span></span>`;
-            div.onclick = () => showMeoDetail(i);
-            listEl.appendChild(div);
+        ["A", "B", "C"].forEach(st => {
+            const rows = entries.filter(e => e.status === st && (meoRepFilter === "全員" || e.rep_name === meoRepFilter));
+            if(!rows.length) return;
+            const sec = document.createElement('div');
+            sec.className = 'meo-sec';
+            sec.innerHTML = `<span class="meo-dot" style="background:${MEO_COLORS[st]}"></span>${st} ${shortL[st]}（${rows.length}件）`;
+            listEl.appendChild(sec);
+            rows.forEach(e => {
+                const mm = meoMatchedRecord(e);
+                const key = meoEntryKey(e);
+                const open = meoOpenKey === key;
+                const sub = [e.rep_name || null, (mm && mm.rec.station) ? mm.rec.station : null, e.reviews != null ? "口コミ" + e.reviews + "件" + (e.rating != null ? " ★" + e.rating : "") : null].filter(Boolean).join(" ・ ");
+                const btn = document.createElement('button');
+                btn.className = 'meo-item';
+                btn.innerHTML = `<span class="meo-badge" style="background:${MEO_COLORS[st]}">${st}</span><span class="meo-item-main"><span class="meo-item-name">${meoEsc(e.name)}</span><span class="meo-item-sub">${meoEsc(sub)}</span></span><span class="meo-chev">${open ? "▲" : "▼"}</span>`;
+                btn.onclick = () => {
+                    meoOpenKey = open ? null : key;
+                    renderMeoPanel();
+                    if(!open && mm && map && mm.rec.lat != null && mm.rec.lng != null) { map.setZoom(16); map.panTo({ lat: mm.rec.lat, lng: mm.rec.lng }); }
+                };
+                listEl.appendChild(btn);
+                if(open) listEl.appendChild(meoDetailEl(e, mm));
+            });
         });
+        if(!listEl.children.length) listEl.innerHTML = `<div class="meo-empty">該当なし</div>`;
     }
-    function showMeoDetail(i) {
-        const e = meoEntries[i]; if(!e) return;
-        const box = document.getElementById('meoDetail'); if(!box) return;
-        const mm = meoMatchedRecord(e);
+    function meoDetailEl(e, mm) {
+        const box = document.createElement('div');
+        box.className = 'meo-detail';
         const rows = [];
-        rows.push(`<div class="meo-d-row"><span>判定</span><b style="color:${MEO_COLORS[e.status] || "#333"}">${meoEsc(MEO_LABELS[e.status] || e.status)}</b></div>`);
-        if(e.checked_at) rows.push(`<div class="meo-d-row"><span>確認日</span><b>${meoEsc(e.checked_at)}</b></div>`);
+        rows.push(`<div class="meo-d-row"><span>判定</span><b style="color:${MEO_COLORS[e.status] || "#333"}">${meoEsc(MEO_LABELS[e.status] || e.status)}${e.checked_at ? " ・ " + meoEsc(e.checked_at) + "確認" : ""}</b></div>`);
         if(e.reviews != null || e.rating != null) rows.push(`<div class="meo-d-row"><span>口コミ</span><b>${e.reviews != null ? e.reviews + "件" : "-"}${e.rating != null ? " ★" + e.rating : ""}</b></div>`);
         if(e.address) rows.push(`<div class="meo-d-row"><span>住所</span><b>${meoEsc(e.address)}</b></div>`);
         if(e.tel) rows.push(`<div class="meo-d-row"><span>電話</span><b>${meoEsc(e.tel)}</b></div>`);
         if(e.rep_name) rows.push(`<div class="meo-d-row"><span>担当</span><b>${meoEsc(e.rep_name)}</b></div>`);
-        if(mm) rows.push(`<div class="meo-d-row"><span>照合</span><b>${mm.kind}データと一致${mm.rec.name ? "（" + meoEsc(mm.rec.name) + "）" : ""}</b></div>`);
-        if(e.maps_url) rows.push(`<div class="meo-d-row"><span>マップ</span><b><a href="${meoEsc(e.maps_url)}" target="_blank" rel="noopener">Googleマップで開く</a></b></div>`);
-        if(e.note) rows.push(`<div class="meo-d-note">${meoEsc(e.note)}</div>`);
-        box.innerHTML = `<div class="meo-d-head">${meoEsc(e.name)}</div>` + rows.join("");
-        box.style.display = 'block';
-        if(mm && map && mm.rec.lat != null && mm.rec.lng != null) { map.setZoom(16); map.panTo({ lat: mm.rec.lat, lng: mm.rec.lng }); }
+        rows.push(`<div class="meo-d-row"><span>照合</span><b>${mm ? "顧客データと一致" + (e.r_code ? "（" + meoEsc(e.r_code) + "）" : "") : "顧客データと照合なし（一覧のみ）"}</b></div>`);
+        box.innerHTML = rows.join("")
+            + (e.note ? `<div class="meo-d-note">${meoEsc(e.note)}</div>` : "")
+            + (e.maps_url ? `<a class="meo-glink" href="${meoEsc(e.maps_url)}" target="_blank" rel="noopener">Googleマップで開く →</a>` : (e.status !== "A" ? "" : `<div style="font-size:0.72rem;color:var(--text-sub);margin-top:8px;">プレイスなし（マップリンクなし）</div>`));
+        return box;
     }
 
     let prospectGeocoding = false;
