@@ -553,6 +553,9 @@
         .meo-d-row b { font-weight: 600; color: var(--text-main); word-break: break-all; }
         .meo-d-note { font-size: 0.75rem; color: #7a5b21; background: #fff; border-radius: 8px; padding: 7px 9px; margin-top: 7px; line-height: 1.5; }
         .meo-card-badge { display: inline-block; color: #fff; font-size: 0.68rem; font-weight: 700; border-radius: 999px; padding: 3px 9px; margin-top: 5px; }
+        /* MEOモード時：パネルを画面内に収めてスクロール可能にし、地図側の切替バー（両方/見込みのみ/顧客のみ）を隠す */
+        body.meo-on .panel { max-height: calc(100dvh - 84px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+        body.meo-on .prospect-bar, body.meo-on .prospect-restore { display: none !important; }
     </style>
 </head>
 <body>
@@ -868,6 +871,7 @@
     }
     function toggleMeoMode() {
         meoMode = !meoMode;
+        document.body.classList.toggle('meo-on', meoMode);
         const btn = document.getElementById('meoToggle'); if(btn) btn.classList.toggle('on', meoMode);
         const panel = document.getElementById('meoPanel'); if(panel) panel.style.display = meoMode ? '' : 'none';
         if(meoMode) renderMeoPanel();
