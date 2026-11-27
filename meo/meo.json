@@ -9,7 +9,7 @@
    "checked_at": "2026-11-27",
    "maps_url": null,
    "name": "Club SPY",
-   "note": "同じビルの百蘭(4F)は掲載あり。SPYのみプレイスなし（マップ上のビル名は第一興産ビル）",
+   "note": "同ビル4Fの百蘭は掲載あり",
    "prospect_id": null,
    "r_code": "R022369",
    "rating": null,
@@ -26,7 +26,7 @@
    "checked_at": "2026-11-27",
    "maps_url": "https://www.google.com/maps/place/%E3%82%A2%E3%83%88%E3%83%AC/@35.338,139.484,15z/data=!4m6!3m5!1s0x60184f49d141766d:0xa6cd2509e1667eda!8m2!3d35.3373997!4d139.4886653!16s%2Fg%2F11t0lyjht6?hl=ja",
    "name": "Atre",
-   "note": "プレイスあり・口コミ1件だが『ビジネスオーナーですか？』表示あり＝オーナー未登録",
+   "note": "「ビジネスオーナーですか？」表示あり",
    "prospect_id": null,
    "r_code": "R021907",
    "rating": 5.0,
@@ -43,7 +43,7 @@
    "checked_at": "2026-11-27",
    "maps_url": "https://www.google.com/maps/place/MUAH+Lounge/@35.53,139.7,15z/data=!4m6!3m5!1s0x6018610055b821f9:0xb4fde34474771cb2!8m2!3d35.5283912!4d139.7003289!16s%2Fg%2F11zyzk70q3?hl=ja",
    "name": "MUAH lounge",
-   "note": "マップ上の住所は砂子2-6-45 林ビルディング7Fで番地が食い違う。電話番号は一致",
+   "note": "マップ住所は砂子2-6-45（番地相違）",
    "prospect_id": "muah-lounge",
    "r_code": null,
    "rating": 3.0,
@@ -64,7 +64,7 @@
    "rating": 3.7,
    "tel": "043-306-6608",
    "maps_url": "https://www.google.com/maps/place/セバスチャン/@35.6079692,140.1192707,17z/data=!3m1!4b1!4m6!3m5!1s0x6022850024243e6f:0x2ed25516d1cabcd6!8m2!3d35.6079692!4d140.1192707!16s%2Fg%2F11w37n042w",
-   "note": "『ビジネスオーナーですか？』表示あり。電話一致。マップ上の住所にビル名表記なし（番地・階は一致）",
+   "note": "「ビジネスオーナーですか？」表示あり",
    "aliases": []
   },
   {
@@ -79,7 +79,7 @@
    "rating": null,
    "tel": "043-205-4000",
    "maps_url": null,
-   "note": "3通りの検索でもプレイスなし。住所検索ではリージェントビル自体のみ表示",
+   "note": "",
    "aliases": []
   },
   {
@@ -94,7 +94,7 @@
    "rating": 3.0,
    "tel": "043-306-7818",
    "maps_url": "https://www.google.com/maps/search/Girls+Bar+RUSH+%E5%8D%83%E8%91%89%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%AF%8C%E5%A3%AB%E8%A6%8B",
-   "note": "『ビジネスオーナーですか？』表示あり。電話一致。マップ上は『富士見2-14-4 B1 D号』",
+   "note": "「ビジネスオーナーですか？」表示あり",
    "aliases": []
   },
   {
@@ -109,7 +109,7 @@
    "rating": 5.0,
    "tel": "03-4624-9041",
    "maps_url": "https://www.google.com/maps/search/Cafe%26Bar+Lapin+%E5%A4%A7%E7%94%B0%E5%8C%BA%E8%92%B2%E7%94%B05-15-2",
-   "note": "オーナー申請表示なし。『提供元: オーナー』表示とオーナー返信あり。電話・住所一致",
+   "note": "オーナー返信あり",
    "aliases": []
   },
   {
@@ -124,7 +124,7 @@
    "rating": 4.7,
    "tel": "03-6424-4666",
    "maps_url": "https://www.google.com/maps/search/%E3%81%82%E3%81%9F%E3%81%97%E3%82%93%E3%81%A1+%E5%A4%A7%E7%94%B0%E5%8C%BA%E8%92%B2%E7%94%B04-9-3",
-   "note": "オーナー申請表示なし。『提供元: オーナー』表示とオーナー返信多数。電話・住所一致",
+   "note": "オーナー返信多数",
    "aliases": []
   },
   {
@@ -139,7 +139,7 @@
    "rating": null,
    "tel": "03-3730-6560",
    "maps_url": null,
-   "note": "3通りの検索でもプレイスなし。近隣のBar MK（西蒲田7-6-7）は別店のため取り違え注意",
+   "note": "近隣のBar MKは別店",
    "aliases": []
   },
   {
@@ -154,7 +154,7 @@
    "rating": null,
    "tel": "0466-90-5627",
    "maps_url": null,
-   "note": "3通りの検索でもプレイスなし。同住所の倶楽部百蘭（4階）は別店。地図上にClub Angel-Rのピンが見えたが検索一覧になく電話照合できていないため要再確認",
+   "note": "要再確認：Angel-Rのピン未照合／百蘭は別店",
    "aliases": []
   },
   {
@@ -169,7 +169,7 @@
    "rating": 3.7,
    "tel": "0466-90-3957",
    "maps_url": "https://www.google.com/maps/search/ENAGEM+%E8%97%A4%E6%B2%A2%E5%B8%82%E5%8D%97%E8%97%A4%E6%B2%A220-4",
-   "note": "オーナー申請表示なし。『提供元: オーナー』表示、オーナー返信・投稿あり。電話・住所一致",
+   "note": "オーナー返信・投稿あり",
    "aliases": []
   },
   {
@@ -184,7 +184,7 @@
    "rating": null,
    "tel": "044-245-1100",
    "maps_url": null,
-   "note": "3通りの検索でもプレイスなし（アップルビル自体のみ表示）。同ビルにLounge SIRIUS（5階）・スナック葵（4階）あり取り違え注意。いとは6F",
+   "note": "同ビルに別店あり（SIRIUS 5F・葵 4F）",
    "aliases": []
   }
  ],
