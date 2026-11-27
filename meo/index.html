@@ -803,7 +803,7 @@
     let highlightedProspectId = null;
     let prospectsLoaded = false;
     // 見込み店レイヤーはテスト版（customer-map-test）でのみ有効。本番では読み込まず、UIも出さない
-    const PROSPECTS_ON = /customer-map-(test|meo)/.test(location.pathname);
+    const PROSPECTS_ON = false; // MEO版は本番環境と同様に見込み機能OFF（2026-11-27 ユーザー指示）
     if (!PROSPECTS_ON) prospectMode = 'off';
     // ===== MEOレイヤー（meo.json） =====
     let meoMode = false;
