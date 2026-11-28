@@ -530,7 +530,15 @@
         }
 
         /* MEOレイヤー */
-        .meo-btn { flex: none; border: 1.5px solid var(--border); background: #fff; color: var(--text-sub); border-radius: 10px; padding: 0 12px; height: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: 0.82rem; font-weight: 800; letter-spacing: 0.06em; cursor: pointer; }
+        .meo-btn { flex: none; border: 1.5px solid var(--border); background: #fff; color: var(--text-sub); border-radius: 10px; padding: 0 10px; height: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: 0.82rem; font-weight: 800; letter-spacing: 0.06em; cursor: pointer; }
+        /* ヘッダー幅の調整：MEOボタンを足した分（実測22px溢れ）を詰めてカード内に収める */
+        .header-area { gap: 6px; padding-left: 10px; padding-right: 10px; }
+        h1::before { width: 26px; margin-right: 6px; }
+        .header-area .limit-select { padding-left: 8px; }
+        @media (max-width: 430px) {
+            .header-area { gap: 5px; }
+            .header-area h1 { font-size: 0.92rem; }
+        }
         .meo-btn.on { background: #fb8c00; border-color: #fb8c00; color: #fff; }
         #meoPanel { position: absolute; left: 8px; bottom: 8px; z-index: 35; width: min(430px, calc(100vw - 16px)); max-height: 56dvh; background: #fff; border-radius: 16px; box-shadow: 0 10px 34px rgba(15,35,60,.22); padding: 12px 14px 10px; display: none; flex-direction: column; overflow: hidden; }
         body.meo-on #meoPanel { display: flex; }
@@ -539,18 +547,19 @@
         body.meo-focus .panel { opacity: 0; pointer-events: none; }
         #meoPanel.detail-open { max-height: 44dvh; }
         #meoPanel.detail-open > .meo-panel-title, #meoPanel.detail-open > .meo-stats, #meoPanel.detail-open > .meo-progbar, #meoPanel.detail-open > .meo-prog, #meoPanel.detail-open > .meo-chips { display: none; }
-        .meo-panel-title { font-size: 0.82rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 8px; }
+        .meo-panel-title { font-size: 0.82rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 6px; display: flex; align-items: baseline; gap: 8px; }
+        .meo-panel-title .meo-prog { margin-left: auto; font-weight: 700; }
         .meo-panel-date { font-size: 0.68rem; color: var(--text-sub); font-weight: 600; margin-left: 6px; }
-        .meo-stats { display: flex; gap: 8px; margin-bottom: 8px; }
-        .meo-stat { flex: 1; border: 1px solid #dbe4ec; border-radius: 12px; padding: 8px 4px; text-align: center; background: #fff; cursor: pointer; font-family: inherit; }
-        .meo-stat.on { border-width: 2px; padding: 7px 3px; }
-        .meo-stat-n { font-size: 1.2rem; font-weight: 800; line-height: 1.1; }
+        .meo-stats { display: flex; gap: 6px; margin-bottom: 2px; }
+        .meo-stat { flex: 1; border: 1px solid #dbe4ec; border-radius: 10px; padding: 3px 2px 4px; text-align: center; background: #fff; cursor: pointer; font-family: inherit; }
+        .meo-stat.on { border-width: 2px; padding: 2px 1px 3px; }
+        .meo-stat-n { font-size: 1.05rem; font-weight: 800; line-height: 1.05; }
         .meo-stat-l { font-size: 0.6rem; color: var(--text-sub); font-weight: 700; margin-top: 2px; }
-        .meo-progbar { height: 6px; border-radius: 99px; background: #eef3f7; overflow: hidden; margin: 4px 0; }
+        .meo-progbar { height: 4px; border-radius: 99px; background: #eef3f7; overflow: hidden; margin: 3px 0 5px; }
         .meo-progbar i { display: block; height: 100%; background: #fb8c00; border-radius: 99px; }
-        .meo-prog { font-size: 0.7rem; color: var(--text-sub); margin-bottom: 10px; }
+        .meo-prog { font-size: 0.7rem; color: var(--text-sub); }
         .meo-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 2px; }
-        .meo-chip { border: 1px solid #dbe4ec; background: #fff; color: var(--text-sub); border-radius: 999px; padding: 5px 11px; font-size: 0.72rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .meo-chip { border: 1px solid #dbe4ec; background: #fff; color: var(--text-sub); border-radius: 999px; padding: 4px 11px; font-size: 0.72rem; font-weight: 700; cursor: pointer; font-family: inherit; }
         .meo-chip.on { background: #fb8c00; border-color: #fb8c00; color: #fff; }
         .meo-sec { font-size: 0.7rem; font-weight: 800; color: var(--text-sub); letter-spacing: 0.04em; margin: 12px 0 0; display: flex; align-items: center; gap: 6px; }
         .meo-sec .meo-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
@@ -626,10 +635,9 @@
         </div>
 
         <div id="meoPanel" style="display:none;">
-            <div class="meo-panel-title">MEO判定</div>
+            <div class="meo-panel-title">MEO判定<span class="meo-prog" id="meoProg"></span></div>
             <div class="meo-stats" id="meoStats"></div>
             <div class="meo-progbar"><i id="meoProgFill" style="width:0%"></i></div>
-            <div class="meo-prog" id="meoProg"></div>
             <div class="meo-chips" id="meoChips"></div>
             <div id="meoList"></div>
         </div>
