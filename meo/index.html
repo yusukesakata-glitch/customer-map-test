@@ -532,7 +532,9 @@
         /* MEOレイヤー */
         .meo-btn { flex: none; border: 1.5px solid var(--border); background: #fff; color: var(--text-sub); border-radius: 999px; padding: 0 14px; min-height: 40px; font-family: var(--font-serif); font-size: 0.82rem; font-weight: 800; letter-spacing: 0.06em; cursor: pointer; }
         .meo-btn.on { background: #fb8c00; border-color: #fb8c00; color: #fff; }
-        #meoPanel { padding: 12px 14px 2px; border-top: 1px dashed var(--border); margin-top: 10px; }
+        #meoPanel { position: absolute; left: 8px; bottom: 8px; z-index: 35; width: min(430px, calc(100vw - 16px)); max-height: 56dvh; background: #fff; border-radius: 16px; box-shadow: 0 10px 34px rgba(15,35,60,.22); padding: 12px 14px 10px; display: none; flex-direction: column; overflow: hidden; }
+        body.meo-on #meoPanel { display: flex; }
+        #meoList { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; min-height: 0; }
         .meo-panel-title { font-size: 0.82rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 8px; }
         .meo-panel-date { font-size: 0.68rem; color: var(--text-sub); font-weight: 600; margin-left: 6px; }
         .meo-stats { display: flex; gap: 8px; margin-bottom: 8px; }
@@ -561,8 +563,7 @@
         .meo-glink { display: inline-block; margin-top: 8px; font-size: 0.78rem; font-weight: 700; color: #1a73e8; text-decoration: none; }
         .meo-empty { font-size: 0.78rem; color: var(--text-sub); padding: 6px 2px; }
         .meo-card-badge { display: inline-block; color: #fff; font-size: 0.68rem; font-weight: 700; border-radius: 999px; padding: 3px 9px; margin-top: 5px; }
-        /* MEOモード時：パネルを画面内に収めてスクロール可能にし、地図側の切替バー（両方/見込みのみ/顧客のみ）を隠す */
-        body.meo-on .panel { max-height: calc(100dvh - 84px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+        /* MEOモード時：地図側の切替バーと下部カードを隠す（パネル本体の大きさ・位置は通常モードと変えない） */
         body.meo-on .prospect-bar, body.meo-on .prospect-restore { display: none !important; }
         body.meo-on #result-area { display: none !important; }
     </style>
@@ -617,14 +618,15 @@
         </div>
 
 
+        </div>
+
         <div id="meoPanel" style="display:none;">
-            <div class="meo-panel-title">MEO判定<span class="meo-panel-date" id="meoDate"></span></div>
+            <div class="meo-panel-title">MEO判定</div>
             <div class="meo-stats" id="meoStats"></div>
             <div class="meo-progbar"><i id="meoProgFill" style="width:0%"></i></div>
             <div class="meo-prog" id="meoProg"></div>
             <div class="meo-chips" id="meoChips"></div>
             <div id="meoList"></div>
-        </div>
         </div>
         
         <button class="btn-current-loc" id="gpsBtn" onclick="toggleGPS()">
@@ -924,8 +926,6 @@
         entries.forEach(e => { if(cnt[e.status] !== undefined) cnt[e.status]++; });
         const shortL = { A: "マップ未登録", B: "オーナー未登録", C: "登録済み" };
         statsEl.innerHTML = ["A", "B", "C"].map(st => `<div class="meo-stat"><div class="meo-stat-n" style="color:${MEO_COLORS[st]}">${cnt[st]}</div><div class="meo-stat-l">${st} ${shortL[st]}</div></div>`).join("");
-        const dateEl = document.getElementById('meoDate');
-        if(dateEl) { const ds = entries.map(e => e.checked_at || "").filter(Boolean).sort(); dateEl.innerText = ds.length ? ds[ds.length - 1] + " 時点" : ""; }
         const target = db.length;
         const progEl = document.getElementById('meoProg');
         if(progEl) progEl.innerText = `調査済み ${entries.length}件 ／ 対象 ${target.toLocaleString()}件`;
@@ -965,7 +965,7 @@
                 btn.onclick = () => {
                     meoOpenKey = open ? null : key;
                     renderMeoPanel();
-                    if(!open && mm && map && mm.rec.lat != null && mm.rec.lng != null) { map.setZoom(16); map.panTo({ lat: mm.rec.lat, lng: mm.rec.lng }); }
+                    if(!open && mm && map && mm.rec.lat != null && mm.rec.lng != null) { map.panTo({ lat: mm.rec.lat, lng: mm.rec.lng }); }
                 };
                 listEl.appendChild(btn);
                 if(open) listEl.appendChild(meoDetailEl(e, mm));
