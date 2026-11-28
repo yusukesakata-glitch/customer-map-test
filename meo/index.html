@@ -539,7 +539,8 @@
         .meo-panel-title { font-size: 0.82rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 8px; }
         .meo-panel-date { font-size: 0.68rem; color: var(--text-sub); font-weight: 600; margin-left: 6px; }
         .meo-stats { display: flex; gap: 8px; margin-bottom: 8px; }
-        .meo-stat { flex: 1; border: 1px solid #dbe4ec; border-radius: 12px; padding: 8px 4px; text-align: center; background: #fff; }
+        .meo-stat { flex: 1; border: 1px solid #dbe4ec; border-radius: 12px; padding: 8px 4px; text-align: center; background: #fff; cursor: pointer; font-family: inherit; }
+        .meo-stat.on { border-width: 2px; padding: 7px 3px; }
         .meo-stat-n { font-size: 1.2rem; font-weight: 800; line-height: 1.1; }
         .meo-stat-l { font-size: 0.6rem; color: var(--text-sub); font-weight: 700; margin-top: 2px; }
         .meo-progbar { height: 6px; border-radius: 99px; background: #eef3f7; overflow: hidden; margin: 4px 0; }
@@ -813,6 +814,7 @@
     let meoEntries = [];
     let meoLoaded = false;
     let meoRepFilter = "全員";
+    let meoStatusFilter = null;
     let meoOpenKey = null;
     let meoByR = new Map();
     let meoByPid = new Map();
@@ -926,7 +928,15 @@
         const cnt = { A: 0, B: 0, C: 0 };
         entries.forEach(e => { if(cnt[e.status] !== undefined) cnt[e.status]++; });
         const shortL = { A: "マップ未登録", B: "オーナー未登録", C: "登録済み" };
-        statsEl.innerHTML = ["A", "B", "C"].map(st => `<div class="meo-stat"><div class="meo-stat-n" style="color:${MEO_COLORS[st]}">${cnt[st]}</div><div class="meo-stat-l">${st} ${shortL[st]}</div></div>`).join("");
+        statsEl.innerHTML = "";
+        ["A", "B", "C"].forEach(st => {
+            const b = document.createElement('button');
+            b.className = 'meo-stat' + (meoStatusFilter === st ? ' on' : '');
+            if(meoStatusFilter === st) { b.style.borderColor = MEO_COLORS[st]; b.style.background = MEO_COLORS[st] + "14"; }
+            b.innerHTML = `<div class="meo-stat-n" style="color:${MEO_COLORS[st]}">${cnt[st]}</div><div class="meo-stat-l">${st} ${shortL[st]}</div>`;
+            b.onclick = () => { meoStatusFilter = (meoStatusFilter === st) ? null : st; renderMeoPanel(); };
+            statsEl.appendChild(b);
+        });
         const target = db.length;
         const progEl = document.getElementById('meoProg');
         if(progEl) progEl.innerText = `調査済み ${entries.length}件 ／ 対象 ${target.toLocaleString()}件`;
@@ -948,7 +958,7 @@
         }
         if(!entries.length) { listEl.innerHTML = `<div class="meo-empty">${meoLoaded ? "meo.json に判定データがまだありません" : "meo.json を読み込めませんでした（通常機能には影響しません）"}</div>`; return; }
         listEl.innerHTML = "";
-        ["A", "B", "C"].forEach(st => {
+        (meoStatusFilter ? [meoStatusFilter] : ["A", "B", "C"]).forEach(st => {
             const rows = entries.filter(e => e.status === st && (meoRepFilter === "全員" || e.rep_name === meoRepFilter));
             if(!rows.length) return;
             const sec = document.createElement('div');
