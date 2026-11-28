@@ -536,6 +536,8 @@
         body.meo-on #meoPanel { display: flex; }
         #meoList { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; min-height: 0; }
         #meoPanel > .meo-panel-title, #meoPanel > .meo-stats, #meoPanel > .meo-progbar, #meoPanel > .meo-prog, #meoPanel > .meo-chips { flex: none; }
+        #meoPanel.detail-open { max-height: 44dvh; }
+        #meoPanel.detail-open > .meo-panel-title, #meoPanel.detail-open > .meo-stats, #meoPanel.detail-open > .meo-progbar, #meoPanel.detail-open > .meo-prog, #meoPanel.detail-open > .meo-chips { display: none; }
         .meo-panel-title { font-size: 0.82rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 8px; }
         .meo-panel-date { font-size: 0.68rem; color: var(--text-sub); font-weight: 600; margin-left: 6px; }
         .meo-stats { display: flex; gap: 8px; margin-bottom: 8px; }
@@ -921,6 +923,8 @@
     function meoCustomerEntries() { return meoEntries.filter(e => !e.prospect_id); }
     function meoEntryKey(e) { return e.r_code ? "r|" + e.r_code : "n|" + (e.name || ""); }
     function renderMeoPanel() {
+        const sheetEl = document.getElementById('meoPanel');
+        if(sheetEl) sheetEl.classList.toggle('detail-open', !!meoOpenKey);
         const statsEl = document.getElementById('meoStats');
         const listEl = document.getElementById('meoList');
         if(!statsEl || !listEl) return;
@@ -996,18 +1000,34 @@
             if(dy) map.panBy(0, dy);
         }
     }
+    function meoSetPinHighlight(rec) {
+        const id = rec ? rec.id : null;
+        if(highlightedId === id) return;
+        highlightedId = id;
+        window._pinsNoFit = true;
+        if(window._lastDisplay) updateMapPins(window._lastDisplay);
+    }
     function meoToggleDetail(btn, e, mm, key) {
         const listEl = document.getElementById('meoList');
+        const sheet = document.getElementById('meoPanel');
         if(!listEl) return;
         const wasOpen = meoOpenKey === key;
         listEl.querySelectorAll('.meo-detail').forEach(d => d.remove());
         listEl.querySelectorAll('.meo-item .meo-chev').forEach(c => { c.innerText = "▼"; });
         meoOpenKey = null;
-        if(wasOpen) return;
+        if(sheet) sheet.classList.remove('detail-open');
+        if(wasOpen) { meoSetPinHighlight(null); return; }
         meoOpenKey = key;
         const chev = btn.querySelector('.meo-chev'); if(chev) chev.innerText = "▲";
         btn.after(meoDetailEl(e, mm));
-        if(mm) meoPanToRecord(mm.rec);
+        if(sheet) sheet.classList.add('detail-open');
+        const lr = listEl.getBoundingClientRect(), br = btn.getBoundingClientRect();
+        listEl.scrollTop += (br.top - lr.top) - 2;
+        if(mm) {
+            meoSetPinHighlight(mm.rec);
+            if(map && map.getZoom() < 16) map.setZoom(16);
+            meoPanToRecord(mm.rec);
+        }
     }
     function meoDetailEl(e, mm) {
         const box = document.createElement('div');
