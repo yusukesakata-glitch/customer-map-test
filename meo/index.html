@@ -530,12 +530,13 @@
         }
 
         /* MEOレイヤー */
-        .meo-btn { flex: none; border: 1.5px solid var(--border); background: #fff; color: var(--text-sub); border-radius: 999px; padding: 0 14px; min-height: 40px; font-family: var(--font-serif); font-size: 0.82rem; font-weight: 800; letter-spacing: 0.06em; cursor: pointer; }
+        .meo-btn { flex: none; border: 1.5px solid var(--border); background: #fff; color: var(--text-sub); border-radius: 10px; padding: 0 12px; height: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: 0.82rem; font-weight: 800; letter-spacing: 0.06em; cursor: pointer; }
         .meo-btn.on { background: #fb8c00; border-color: #fb8c00; color: #fff; }
         #meoPanel { position: absolute; left: 8px; bottom: 8px; z-index: 35; width: min(430px, calc(100vw - 16px)); max-height: 56dvh; background: #fff; border-radius: 16px; box-shadow: 0 10px 34px rgba(15,35,60,.22); padding: 12px 14px 10px; display: none; flex-direction: column; overflow: hidden; }
         body.meo-on #meoPanel { display: flex; }
         #meoList { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; min-height: 0; }
         #meoPanel > .meo-panel-title, #meoPanel > .meo-stats, #meoPanel > .meo-progbar, #meoPanel > .meo-prog, #meoPanel > .meo-chips { flex: none; }
+        body.meo-focus .panel { opacity: 0; pointer-events: none; }
         #meoPanel.detail-open { max-height: 44dvh; }
         #meoPanel.detail-open > .meo-panel-title, #meoPanel.detail-open > .meo-stats, #meoPanel.detail-open > .meo-progbar, #meoPanel.detail-open > .meo-prog, #meoPanel.detail-open > .meo-chips { display: none; }
         .meo-panel-title { font-size: 0.82rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 8px; }
@@ -908,6 +909,7 @@
     }
     function toggleMeoMode() {
         meoMode = !meoMode;
+        if(!meoMode) { meoOpenKey = null; document.body.classList.remove('meo-focus'); const sh = document.getElementById('meoPanel'); if(sh) sh.classList.remove('detail-open'); }
         document.body.classList.toggle('meo-on', meoMode);
         const btn = document.getElementById('meoToggle'); if(btn) btn.classList.toggle('on', meoMode);
         const panel = document.getElementById('meoPanel'); if(panel) panel.style.display = meoMode ? '' : 'none';
@@ -925,6 +927,7 @@
     function renderMeoPanel() {
         const sheetEl = document.getElementById('meoPanel');
         if(sheetEl) sheetEl.classList.toggle('detail-open', !!meoOpenKey);
+        document.body.classList.toggle('meo-focus', !!meoOpenKey);
         const statsEl = document.getElementById('meoStats');
         const listEl = document.getElementById('meoList');
         if(!statsEl || !listEl) return;
@@ -993,7 +996,7 @@
         // ピンが「上のカードと下のシートの間」に来るよう中心をずらす
         const sheet = document.getElementById('meoPanel');
         const panel = document.querySelector('.panel');
-        const topEdge = panel ? panel.getBoundingClientRect().bottom : 0;
+        const topEdge = document.body.classList.contains('meo-focus') ? 12 : (panel ? panel.getBoundingClientRect().bottom : 0);
         const botEdge = sheet ? sheet.getBoundingClientRect().top : window.innerHeight;
         if(botEdge - topEdge >= 120) {
             const dy = Math.round(window.innerHeight / 2 - (topEdge + botEdge) / 2);
@@ -1016,16 +1019,18 @@
         listEl.querySelectorAll('.meo-item .meo-chev').forEach(c => { c.innerText = "▼"; });
         meoOpenKey = null;
         if(sheet) sheet.classList.remove('detail-open');
+        document.body.classList.remove('meo-focus');
         if(wasOpen) { meoSetPinHighlight(null); return; }
         meoOpenKey = key;
         const chev = btn.querySelector('.meo-chev'); if(chev) chev.innerText = "▲";
         btn.after(meoDetailEl(e, mm));
         if(sheet) sheet.classList.add('detail-open');
+        document.body.classList.add('meo-focus');
         const lr = listEl.getBoundingClientRect(), br = btn.getBoundingClientRect();
         listEl.scrollTop += (br.top - lr.top) - 2;
         if(mm) {
             meoSetPinHighlight(mm.rec);
-            if(map && map.getZoom() < 16) map.setZoom(16);
+            if(map && map.getZoom() < 17) map.setZoom(17);
             meoPanToRecord(mm.rec);
         }
     }
