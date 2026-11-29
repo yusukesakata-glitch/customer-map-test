@@ -66,6 +66,31 @@
   .tabbar button { flex: 1; background: none; border: none; padding: 8px 0 10px; font-size: 12px; font-weight: 800; color: #9fb0c0; cursor: pointer; font-family: inherit; }
   .tabbar button .ic { display: block; font-size: 16px; line-height: 1.2; }
   .tabbar button.on { color: var(--accent); }
+  /* ===== 小さな動き（ボタンプレス／スケルトン／ボトムシート） ===== */
+  .row, .chips button, .seg button, .tabbar button, .mchips button, .det .btns a, .det .btns button, .sheet .btns a, .sheet .btns button { transition: transform .08s ease-out; }
+  .row:active, .chips button:active, .seg button:active, .tabbar button:active, .mchips button:active, .det .btns a:active, .det .btns button:active, .sheet .btns a:active, .sheet .btns button:active { transform: scale(.97); }
+  .skl { padding: 6px 14px; }
+  .skl .r { display: flex; gap: 10px; padding: 11px 0; border-bottom: 1px solid #eef2f6; align-items: center; }
+  .skl .b { width: 26px; height: 26px; border-radius: 8px; background: #e7edf2; flex: none; }
+  .skl .l1, .skl .l2 { height: 12px; border-radius: 6px; background: #e7edf2; }
+  .skl .l1 { width: 55%; }
+  .skl .l2 { width: 35%; margin-top: 6px; height: 10px; }
+  .skl .r { animation: sklpulse 1.3s ease-in-out infinite; }
+  @keyframes sklpulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  .sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(15,35,60,.25); padding: 8px 14px 12px; z-index: 6; transform: translateY(calc(100% + 12px)); transition: transform .22s ease-out; max-height: 52%; overflow-y: auto; }
+  .sheet.open { transform: translateY(0); }
+  .sheet .grab { width: 38px; height: 4px; border-radius: 99px; background: #d5dde5; margin: 2px auto 8px; }
+  .sheet .sh { display: flex; gap: 10px; align-items: flex-start; }
+  .sheet .nm { font-size: 15px; font-weight: 800; }
+  .sheet .sb { font-size: 11.5px; color: var(--text-sub); margin-top: 2px; }
+  .sheet .x { margin-left: auto; border: none; background: #eef2f6; color: #44536a; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; cursor: pointer; flex: none; font-family: inherit; }
+  .sheet table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 12.5px; }
+  .sheet td { padding: 3px 0; vertical-align: top; }
+  .sheet td.k { color: var(--text-sub); font-weight: 700; width: 48px; }
+  .sheet .btns { display: flex; gap: 8px; margin-top: 9px; }
+  .sheet .btns a, .sheet .btns button { flex: 1; text-align: center; border-radius: 8px; padding: 8px 0; font-weight: 700; font-size: 12.5px; text-decoration: none; cursor: pointer; font-family: inherit; border: none; }
+  .sheet .gbtn { background: var(--navy); color: #fff; }
+  .sheet .mbtn { background: #fff; color: var(--navy); border: 1.5px solid var(--border) !important; }
 </style>
 </head>
 <body>
@@ -81,7 +106,7 @@
   <div id="viewMap">
     <div id="map"></div>
     <div class="mchips" id="mapChips"></div>
-    <div class="mini" id="mini"></div>
+    <div class="sheet" id="sheet"></div>
   </div>
 
   <nav class="tabbar">
@@ -227,7 +252,7 @@ function renderHeader() {
   });
 }
 
-function detailEl(e) {
+function detailRowsHtml(e) {
   const rec = matched.get(e);
   const rows = [];
   rows.push(["判定", "<b style=\"color:" + MEO_COLORS[e.status] + "\">" + esc(MEO_LABELS[e.status]) + "</b>" + (e.checked_at ? " ・ " + esc(e.checked_at) + "確認" : "")]);
@@ -238,10 +263,15 @@ function detailEl(e) {
   if (rec) rows.push(["照合", "顧客データと一致" + (e.r_code ? "（" + esc(e.r_code) + "）" : "")]);
   else rows.push(["照合", "顧客データ未照合"]);
   if (e.note) rows.push(["メモ", esc(e.note)]);
+  return "<table>" + rows.map(r => "<tr><td class=\"k\">" + r[0] + "</td><td>" + r[1] + "</td></tr>").join("") + "</table>";
+}
+
+function detailEl(e) {
+  const rec = matched.get(e);
   const d = document.createElement("div");
   d.className = "det";
   const gq = encodeURIComponent((e.name || "") + " " + (e.address || ""));
-  d.innerHTML = "<table>" + rows.map(r => "<tr><td class=\"k\">" + r[0] + "</td><td>" + r[1] + "</td></tr>").join("") + "</table>"
+  d.innerHTML = detailRowsHtml(e)
     + "<div class=\"btns\"><a class=\"gbtn\" target=\"_blank\" rel=\"noopener\" href=\"https://www.google.com/maps/search/?api=1&query=" + gq + "\">Googleマップで開く</a>"
     + (rec && rec.lat != null ? "<button class=\"mbtn\" type=\"button\">地図で見る</button>" : "") + "</div>";
   const mb = d.querySelector(".mbtn");
@@ -349,6 +379,18 @@ function renderMarkers() {
   if (n && !selectedKey) map.fitBounds(bounds, 60);
 }
 
+function closeSheet() {
+  const sheet = document.getElementById("sheet");
+  if (sheet) sheet.classList.remove("open");
+  if (selectedKey) {
+    selectedKey = null;
+    markers.forEach((m, k) => {
+      const ent = entries.find(x => entryKey(x) === k);
+      if (ent) { m.setIcon(pinIcon(ent, false)); m.setZIndex(1); }
+    });
+  }
+}
+
 function selectEntry(e, pan) {
   selectedKey = entryKey(e);
   const rec = matched.get(e);
@@ -356,20 +398,26 @@ function selectEntry(e, pan) {
     const ent = entries.find(x => entryKey(x) === k);
     if (ent) { m.setIcon(pinIcon(ent, k === selectedKey)); m.setZIndex(k === selectedKey ? 999 : 1); }
   });
-  const mini = document.getElementById("mini");
-  if (rec) {
-    mini.style.display = "flex";
-    mini.innerHTML = "<span class=\"bdg\" style=\"background:" + MEO_COLORS[e.status] + "\">" + e.status + "</span><span><span class=\"nm\">" + esc(e.name) + "</span><span class=\"sb\" style=\"display:block\">" + esc([e.rep_name || null, rec.station || null, MEO_SHORT[e.status]].filter(Boolean).join(" ・ ")) + "</span></span><button class=\"go\" type=\"button\">詳細</button>";
-    mini.querySelector(".go").onclick = () => {
-      openKey = entryKey(e);
-      switchTab("list");
-      setTimeout(() => {
-        const rows = document.querySelectorAll("#viewList .row");
-        rows.forEach(r => { if (r.querySelector(".nm") && r.querySelector(".nm").textContent === e.name) r.scrollIntoView({ block: "start" }); });
-      }, 60);
-    };
-    if (pan && map) { map.setZoom(17); map.panTo({ lat: rec.lat, lng: rec.lng }); }
-  }
+  if (!rec) return;
+  const sheet = document.getElementById("sheet");
+  const gq = encodeURIComponent((e.name || "") + " " + (e.address || ""));
+  sheet.innerHTML = "<div class=\"grab\"></div>"
+    + "<div class=\"sh\"><span class=\"bdg\" style=\"background:" + MEO_COLORS[e.status] + "\">" + e.status + "</span>"
+    + "<span><span class=\"nm\">" + esc(e.name) + "</span><span class=\"sb\" style=\"display:block\">" + esc([e.rep_name || null, rec.station || null, MEO_SHORT[e.status]].filter(Boolean).join(" ・ ")) + "</span></span>"
+    + "<button class=\"x\" type=\"button\" aria-label=\"閉じる\">✕</button></div>"
+    + detailRowsHtml(e)
+    + "<div class=\"btns\"><a class=\"gbtn\" target=\"_blank\" rel=\"noopener\" href=\"https://www.google.com/maps/search/?api=1&query=" + gq + "\">Googleマップで開く</a><button class=\"mbtn\" type=\"button\">一覧で見る</button></div>";
+  sheet.querySelector(".x").onclick = closeSheet;
+  sheet.querySelector(".mbtn").onclick = () => {
+    openKey = entryKey(e);
+    switchTab("list");
+    setTimeout(() => {
+      const rows = document.querySelectorAll("#viewList .row");
+      rows.forEach(r => { if (r.querySelector(".nm") && r.querySelector(".nm").textContent === e.name) r.scrollIntoView({ block: "start" }); });
+    }, 60);
+  };
+  sheet.classList.add("open");
+  if (pan && map) { map.setZoom(17); map.panTo({ lat: rec.lat, lng: rec.lng }); }
 }
 
 function showOnMap(e) {
@@ -392,6 +440,7 @@ function initMap() {
   }
   window.__meoMapInit = () => {
     map = new google.maps.Map(document.getElementById("map"), { center: { lat: 35.62, lng: 139.65 }, zoom: 11, mapTypeControl: false, streetViewControl: false, fullscreenControl: false, zoomControl: true });
+    map.addListener("click", () => closeSheet());
     renderMapChips();
     renderMarkers();
     if (selectedKey) { const e = entries.find(x => entryKey(x) === selectedKey); if (e) selectEntry(e, true); }
@@ -417,7 +466,7 @@ function switchTab(which) {
   document.getElementById("tabList").className = isList ? "on" : "";
   document.getElementById("tabMap").className = isList ? "" : "on";
   if (!isList) { initMap(); if (map) { google.maps.event.trigger(map, "resize"); renderMarkers(); } }
-  else renderList();
+  else { closeSheet(); renderList(); }
 }
 document.getElementById("tabList").onclick = () => switchTab("list");
 document.getElementById("tabMap").onclick = () => switchTab("map");
@@ -425,7 +474,14 @@ document.getElementById("q").addEventListener("input", ev => { query = ev.target
 
 function renderAll() { renderHeader(); renderList(); if (map) { renderMapChips(); renderMarkers(); } }
 
+function renderSkeleton() {
+  const v = document.getElementById("viewList");
+  const row = "<div class=\"r\"><div class=\"b\"></div><div style=\"flex:1\"><div class=\"l1\"></div><div class=\"l2\"></div></div></div>";
+  v.innerHTML = "<div class=\"skl\">" + row.repeat(6) + "</div>";
+}
+
 (async function boot() {
+  renderSkeleton();
   loadDB();
   try {
     const r = await fetch("meo.json", { cache: "no-cache" });
