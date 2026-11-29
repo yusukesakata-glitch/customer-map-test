@@ -51,6 +51,9 @@
   .foot a { color: var(--navy); font-weight: 700; }
   /* ===== 地図 ===== */
   #viewMap { flex: 1; position: relative; display: none; }
+  .msearch { position: absolute; top: 52px; left: 10px; right: 10px; display: flex; gap: 6px; z-index: 5; }
+  .msearch input { flex: 1; min-width: 0; border: none; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-family: inherit; box-shadow: 0 2px 6px rgba(0,0,0,.15); outline: none; }
+  .msearch select { border: none; border-radius: 999px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; font-family: inherit; box-shadow: 0 2px 6px rgba(0,0,0,.15); background: #fff; color: #44536a; outline: none; }
   #map { position: absolute; inset: 0; background: #edf2e9; }
   .mapmsg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--text-sub); font-size: 13px; line-height: 1.6; background: #f4f7f9; z-index: 3; }
   .mchips { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 6px; z-index: 5; }
@@ -106,6 +109,7 @@
   <div id="viewMap">
     <div id="map"></div>
     <div class="mchips" id="mapChips"></div>
+    <div class="msearch"><input type="search" id="qMap" placeholder="店名・駅名で検索"><select id="repMap"></select></div>
     <div class="sheet" id="sheet"></div>
   </div>
 
@@ -211,17 +215,21 @@ function counts() {
   return c;
 }
 
-function visibleEntries() {
+function entryMatchesFilters(e) {
+  if (repFilter !== "全員" && e.rep_name !== repFilter) return false;
   const q = normalize(query || "");
+  if (q) {
+    const rec = matched.get(e);
+    const t = normalize((e.name || "") + (e.rep_name || "") + (rec && rec.station ? rec.station : "") + (e.address || ""));
+    if (!t.includes(q)) return false;
+  }
+  return true;
+}
+
+function visibleEntries() {
   return entries.filter(e => {
     if (statusFilter !== "ALL" && e.status !== statusFilter) return false;
-    if (repFilter !== "全員" && e.rep_name !== repFilter) return false;
-    if (q) {
-      const rec = matched.get(e);
-      const t = normalize((e.name || "") + (e.rep_name || "") + (rec && rec.station ? rec.station : "") + (e.address || ""));
-      if (!t.includes(q)) return false;
-    }
-    return true;
+    return entryMatchesFilters(e);
   });
 }
 
@@ -247,7 +255,7 @@ function renderHeader() {
     const b = document.createElement("button");
     b.textContent = r;
     if (repFilter === r) b.className = "on";
-    b.onclick = () => { repFilter = r; renderAll(); };
+    b.onclick = () => { repFilter = r; const rm = document.getElementById("repMap"); if (rm) rm.value = r; renderAll(); };
     chips.appendChild(b);
   });
 }
@@ -266,13 +274,17 @@ function detailRowsHtml(e) {
   return "<table>" + rows.map(r => "<tr><td class=\"k\">" + r[0] + "</td><td>" + r[1] + "</td></tr>").join("") + "</table>";
 }
 
+function gmapsUrl(e) {
+  if (e.maps_url) return e.maps_url;
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent((e.name || "") + " " + (e.address || ""));
+}
+
 function detailEl(e) {
   const rec = matched.get(e);
   const d = document.createElement("div");
   d.className = "det";
-  const gq = encodeURIComponent((e.name || "") + " " + (e.address || ""));
   d.innerHTML = detailRowsHtml(e)
-    + "<div class=\"btns\"><a class=\"gbtn\" target=\"_blank\" rel=\"noopener\" href=\"https://www.google.com/maps/search/?api=1&query=" + gq + "\">Googleマップで開く</a>"
+    + "<div class=\"btns\"><a class=\"gbtn\" target=\"_blank\" rel=\"noopener\" href=\"" + esc(gmapsUrl(e)) + "\">Googleマップで開く</a>"
     + (rec && rec.lat != null ? "<button class=\"mbtn\" type=\"button\">地図で見る</button>" : "") + "</div>";
   const mb = d.querySelector(".mbtn");
   if (mb) mb.onclick = () => showOnMap(e);
@@ -359,7 +371,7 @@ function renderMapChips() {
   });
 }
 
-function renderMarkers() {
+function renderMarkers(fit) {
   if (!map) return;
   markers.forEach(m => m.setMap(null));
   markers.clear();
@@ -367,6 +379,7 @@ function renderMarkers() {
   let n = 0;
   entries.forEach(e => {
     if (mapStatusOff.has(e.status)) return;
+    if (!entryMatchesFilters(e)) return;
     const rec = matched.get(e);
     if (!rec || rec.lat == null || rec.lng == null) return;
     const key = entryKey(e);
@@ -376,7 +389,7 @@ function renderMarkers() {
     bounds.extend(m.getPosition());
     n++;
   });
-  if (n && !selectedKey) map.fitBounds(bounds, 60);
+  if (n && fit !== false && !selectedKey) map.fitBounds(bounds, 60);
 }
 
 function closeSheet() {
@@ -400,13 +413,12 @@ function selectEntry(e, pan) {
   });
   if (!rec) return;
   const sheet = document.getElementById("sheet");
-  const gq = encodeURIComponent((e.name || "") + " " + (e.address || ""));
   sheet.innerHTML = "<div class=\"grab\"></div>"
     + "<div class=\"sh\"><span class=\"bdg\" style=\"background:" + MEO_COLORS[e.status] + "\">" + e.status + "</span>"
     + "<span><span class=\"nm\">" + esc(e.name) + "</span><span class=\"sb\" style=\"display:block\">" + esc([e.rep_name || null, rec.station || null, MEO_SHORT[e.status]].filter(Boolean).join(" ・ ")) + "</span></span>"
     + "<button class=\"x\" type=\"button\" aria-label=\"閉じる\">✕</button></div>"
     + detailRowsHtml(e)
-    + "<div class=\"btns\"><a class=\"gbtn\" target=\"_blank\" rel=\"noopener\" href=\"https://www.google.com/maps/search/?api=1&query=" + gq + "\">Googleマップで開く</a><button class=\"mbtn\" type=\"button\">一覧で見る</button></div>";
+    + "<div class=\"btns\"><a class=\"gbtn\" target=\"_blank\" rel=\"noopener\" href=\"" + esc(gmapsUrl(e)) + "\">Googleマップで開く</a><button class=\"mbtn\" type=\"button\">一覧で見る</button></div>";
   sheet.querySelector(".x").onclick = closeSheet;
   sheet.querySelector(".mbtn").onclick = () => {
     openKey = entryKey(e);
@@ -439,7 +451,7 @@ function initMap() {
     return;
   }
   window.__meoMapInit = () => {
-    map = new google.maps.Map(document.getElementById("map"), { center: { lat: 35.62, lng: 139.65 }, zoom: 11, mapTypeControl: false, streetViewControl: false, fullscreenControl: false, zoomControl: true });
+    map = new google.maps.Map(document.getElementById("map"), { center: { lat: 35.62, lng: 139.65 }, zoom: 11, mapTypeControl: false, streetViewControl: false, fullscreenControl: false, zoomControl: true, gestureHandling: "greedy" });
     map.addListener("click", () => closeSheet());
     renderMapChips();
     renderMarkers();
@@ -468,6 +480,13 @@ function switchTab(which) {
   if (!isList) { initMap(); if (map) { google.maps.event.trigger(map, "resize"); renderMarkers(); } }
   else { closeSheet(); renderList(); }
 }
+const qMapEl = document.getElementById("qMap");
+qMapEl.addEventListener("input", ev => { query = ev.target.value; document.getElementById("q").value = query; renderMarkers(false); renderList(); });
+qMapEl.addEventListener("change", () => renderMarkers(true));
+const repMapEl = document.getElementById("repMap");
+["全員"].concat(REP_ORDER).forEach(r => { const o = document.createElement("option"); o.value = r; o.textContent = r === "全員" ? "担当：全員" : r; repMapEl.appendChild(o); });
+repMapEl.addEventListener("change", () => { repFilter = repMapEl.value; renderAll(); });
+
 document.getElementById("tabList").onclick = () => switchTab("list");
 document.getElementById("tabMap").onclick = () => switchTab("map");
 document.getElementById("q").addEventListener("input", ev => { query = ev.target.value; renderList(); });
