@@ -6,21 +6,28 @@
 <title>MEO判定</title>
 <link rel="icon" href="../icon-192.png">
 <style>
-  :root { --navy:#1f3a5f; --navy-dark:#16293f; --accent:#fb8c00; --text-sub:#72808e; --border:#dbe4ec; }
+  :root { --navy:#163B5B; --navy-dark:#16293f; --accent:#163B5B; --text-sub:#72808e; --border:#dbe4ec; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; }
   body { font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; color: #1c2b3a; background: #fff; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
   /* ===== ヘッダー ===== */
   .appbar { padding: 10px 14px 8px; border-bottom: 1px solid #edf1f5; flex: none; background: #fff; z-index: 20; }
   .appbar .t { font-size: 16px; font-weight: 800; color: var(--navy-dark); display: flex; align-items: baseline; gap: 8px; }
-  .appbar .t .prog { margin-left: auto; font-size: 11px; color: var(--text-sub); font-weight: 700; white-space: nowrap; }
-  .seg { display: flex; gap: 6px; margin-top: 9px; }
-  .seg button { flex: 1; border: 1.5px solid var(--border); border-radius: 10px; padding: 4px 0 5px; font-size: 10.5px; font-weight: 700; color: var(--text-sub); background: #fff; cursor: pointer; font-family: inherit; }
-  .seg button b { display: block; font-size: 16px; line-height: 1.1; }
-  .seg button.on[data-st="A"] { border-color: #e53935; background: #e5393512; color: #1c2b3a; }
-  .seg button.on[data-st="B"] { border-color: #fb8c00; background: #fb8c0012; color: #1c2b3a; }
-  .seg button.on[data-st="C"] { border-color: #43a047; background: #43a04712; color: #1c2b3a; }
-  .seg button.on[data-st="ALL"] { border-color: var(--navy); background: #1f3a5f10; color: #1c2b3a; }
+  .appbar .t .prog { font-size: 12.5px; color: #555; font-weight: 400; white-space: nowrap; }
+  .appbar .t .prog b { color: var(--navy); font-size: 13.5px; }
+  .appbar .t .pct { margin-left: auto; font-size: 12px; color: var(--text-sub); white-space: nowrap; }
+  .pbar { height: 4px; border-radius: 2px; background: #ECEEF1; margin-top: 6px; }
+  .pbar div { height: 4px; border-radius: 2px; background: #D9A94A; width: 0; }
+  .seg { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+  .seg button { border: 1.5px solid transparent; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; color: #44536a; background: #f1f4f7; cursor: pointer; font-family: inherit; }
+  .seg button b { font-size: 12.5px; margin-left: 2px; }
+  .seg button[data-st="A"] { background: #ECEEF1; color: #444; }
+  .seg button[data-st="B"] { background: #FBF3DF; color: #8a6d1f; }
+  .seg button[data-st="C"] { background: #E3EAF1; color: #163B5B; }
+  .seg button.on[data-st="ALL"] { background: var(--navy); color: #fff; }
+  .seg button.on[data-st="A"] { background: #5b6672; color: #fff; }
+  .seg button.on[data-st="B"] { background: #D9A94A; color: #fff; }
+  .seg button.on[data-st="C"] { background: var(--navy); color: #fff; }
   .chips { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chips button { border: 1.5px solid var(--border); background: #fff; color: var(--text-sub); border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; flex: none; }
@@ -34,7 +41,7 @@
   .sec { font-size: 11px; font-weight: 800; color: var(--text-sub); letter-spacing: .04em; margin: 14px 14px 2px; display: flex; align-items: center; gap: 6px; }
   .sec .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
   .row { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid #eef2f6; padding: 10px 14px; cursor: pointer; font-family: inherit; color: inherit; }
-  .bdg { width: 26px; height: 26px; border-radius: 8px; color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex: none; margin-top: 1px; }
+  .bdg { border-radius: 999px; font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex: none; margin-top: 1px; padding: 3px 9px; white-space: nowrap; }
   .row .nm { font-size: 14.5px; font-weight: 700; }
   .row .sb { font-size: 11.5px; color: var(--text-sub); margin-top: 2px; }
   .row .chev { margin-left: auto; color: #9fb0c0; font-size: 11px; padding-top: 4px; flex: none; }
@@ -98,7 +105,7 @@
 </head>
 <body>
   <div class="appbar" id="appbar">
-    <div class="t">MEO判定<span class="prog" id="prog"></span></div>
+    <div class="t"><span class="prog" id="prog"></span><span class="pct" id="progpct"></span></div><div class="pbar"><div id="pbarfill"></div></div>
     <div class="seg" id="seg"></div>
     <div class="chips" id="repChips"></div>
     <div class="searchrow"><input type="search" id="q" placeholder="店名・駅名で検索"></div>
@@ -120,9 +127,10 @@
 
 <script>
 "use strict";
-const MEO_COLORS = { A: "#e53935", B: "#fb8c00", C: "#43a047" };
-const MEO_LABELS = { A: "A：マップ未登録", B: "B：オーナー未登録", C: "C：オーナー登録済み" };
-const MEO_SHORT = { A: "マップ未登録", B: "オーナー未登録", C: "登録済み" };
+const MEO_COLORS = { A: "#8a94a0", B: "#D9A94A", C: "#163B5B" };
+const MEO_PILL = { A: { bg: "#ECEEF1", fg: "#444444" }, B: { bg: "#FBF3DF", fg: "#8a6d1f" }, C: { bg: "#E3EAF1", fg: "#163B5B" } };
+const MEO_LABELS = { A: "掲載なし", B: "オーナー未登録", C: "オーナー登録済み" };
+const MEO_SHORT = { A: "掲載なし", B: "オーナー未登録", C: "登録済み" };
 const REP_ORDER = ["坂田悠介", "鬼沢汐音", "林聖也"];
 
 let db = [];
@@ -235,16 +243,18 @@ function visibleEntries() {
 
 function renderHeader() {
   const c = counts();
-  document.getElementById("prog").textContent = db.length
-    ? "調査済み " + c.ALL + "件 ／ 対象 " + db.length.toLocaleString() + "件"
-    : "調査済み " + c.ALL + "件";
+  const target = db.filter(r => REP_ORDER.includes((r.rep_name || "").replace(/[\s\u3000]/g, ""))).length;
+  const pct = target ? Math.round(c.ALL / target * 1000) / 10 : null;
+  document.getElementById("prog").innerHTML = "<b>" + c.ALL.toLocaleString() + "</b> / " + (target ? target.toLocaleString() + "件" : "件");
+  document.getElementById("progpct").textContent = pct != null ? pct + "%" : "";
+  document.getElementById("pbarfill").style.width = pct != null ? pct + "%" : "0%";
   const seg = document.getElementById("seg");
   seg.innerHTML = "";
-  [["ALL", "すべて", ""], ["A", "A " + MEO_SHORT.A, MEO_COLORS.A], ["B", "B " + MEO_SHORT.B, MEO_COLORS.B], ["C", "C " + MEO_SHORT.C, MEO_COLORS.C]].forEach(([st, label, color]) => {
+  [["ALL", "すべて"], ["A", MEO_SHORT.A], ["B", MEO_SHORT.B], ["C", MEO_SHORT.C]].forEach(([st, label]) => {
     const b = document.createElement("button");
     b.dataset.st = st;
     if (statusFilter === st) b.className = "on";
-    b.innerHTML = esc(label) + "<b" + (color ? " style=\"color:" + color + "\"" : "") + ">" + c[st] + "</b>";
+    b.innerHTML = esc(label) + " <b>" + c[st] + "</b>";
     b.onclick = () => { statusFilter = (statusFilter === st) ? "ALL" : st; renderAll(); };
     seg.appendChild(b);
   });
@@ -263,7 +273,7 @@ function renderHeader() {
 function detailRowsHtml(e) {
   const rec = matched.get(e);
   const rows = [];
-  rows.push(["判定", "<b style=\"color:" + MEO_COLORS[e.status] + "\">" + esc(MEO_LABELS[e.status]) + "</b>" + (e.checked_at ? " ・ " + esc(e.checked_at) + "確認" : "")]);
+  rows.push(["判定", "<b style=\"color:" + MEO_PILL[e.status].fg + "\">" + esc(MEO_LABELS[e.status]) + "</b>" + (e.checked_at ? " ・ " + esc(e.checked_at) + "確認" : "")]);
   if (e.reviews != null) rows.push(["口コミ", esc(e.reviews) + "件" + (e.rating != null ? " ★" + esc(e.rating) : "")]);
   rows.push(["住所", esc(e.address || (rec ? (rec.address || "") + (rec.building || "") : "") || "-")]);
   rows.push(["電話", esc(e.tel || (rec ? rec.tel : "") || "-")]);
@@ -322,7 +332,7 @@ function renderList() {
       const sub = [e.rep_name || null, rec && rec.station ? rec.station : null, e.reviews != null ? "口コミ" + e.reviews + "件" + (e.rating != null ? " ★" + e.rating : "") : null].filter(Boolean).join(" ・ ");
       const btn = document.createElement("button");
       btn.className = "row";
-      btn.innerHTML = "<span class=\"bdg\" style=\"background:" + MEO_COLORS[e.status] + "\">" + e.status + "</span><span><span class=\"nm\">" + esc(e.name) + "</span><span class=\"sb\" style=\"display:block\">" + esc(sub) + "</span></span><span class=\"chev\">" + (openKey === entryKey(e) ? "▲" : "▼") + "</span>";
+      btn.innerHTML = "<span class=\"bdg\" style=\"background:" + MEO_PILL[e.status].bg + ";color:" + MEO_PILL[e.status].fg + "\">" + esc(MEO_SHORT[e.status]) + "</span><span><span class=\"nm\">" + esc(e.name) + "</span><span class=\"sb\" style=\"display:block\">" + esc(sub) + "</span></span><span class=\"chev\">" + (openKey === entryKey(e) ? "▲" : "▼") + "</span>";
       btn.onclick = () => toggleDetail(btn, e);
       v.appendChild(btn);
       if (openKey === entryKey(e)) v.appendChild(detailEl(e));
@@ -365,7 +375,7 @@ function renderMapChips() {
   ["A", "B", "C"].forEach(st => {
     const b = document.createElement("button");
     if (mapStatusOff.has(st)) b.className = "off";
-    b.innerHTML = st + " <b style=\"color:" + MEO_COLORS[st] + "\">" + c[st] + "</b>";
+    b.innerHTML = esc(MEO_SHORT[st]) + " <b>" + c[st] + "</b>";
     b.onclick = () => { if (mapStatusOff.has(st)) mapStatusOff.delete(st); else mapStatusOff.add(st); renderMapChips(); renderMarkers(); };
     box.appendChild(b);
   });
@@ -414,7 +424,7 @@ function selectEntry(e, pan) {
   if (!rec) return;
   const sheet = document.getElementById("sheet");
   sheet.innerHTML = "<div class=\"grab\"></div>"
-    + "<div class=\"sh\"><span class=\"bdg\" style=\"background:" + MEO_COLORS[e.status] + "\">" + e.status + "</span>"
+    + "<div class=\"sh\"><span class=\"bdg\" style=\"background:" + MEO_PILL[e.status].bg + ";color:" + MEO_PILL[e.status].fg + "\">" + esc(MEO_SHORT[e.status]) + "</span>"
     + "<span><span class=\"nm\">" + esc(e.name) + "</span><span class=\"sb\" style=\"display:block\">" + esc([e.rep_name || null, rec.station || null, MEO_SHORT[e.status]].filter(Boolean).join(" ・ ")) + "</span></span>"
     + "<button class=\"x\" type=\"button\" aria-label=\"閉じる\">✕</button></div>"
     + detailRowsHtml(e)
