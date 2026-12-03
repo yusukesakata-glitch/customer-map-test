@@ -363,7 +363,7 @@ let map = null, mapInitTried = false, markers = new Map(), mapStatusOff = new Se
 function pinIcon(e, sel) {
   const size = sel ? 46 : 32;
   const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='36' height='46' viewBox='0 0 36 46'>"
-    + "<path d='M18 0C8.1 0 0 8.1 0 18c0 13.5 18 28 18 28s18-14.5 18-28C36 8.1 27.9 0 18 0z' fill='" + MEO_COLORS[e.status] + "' stroke='" + (sel ? "#16293f" : "#ffffff") + "' stroke-width='" + (sel ? 3 : 2) + "'/>"
+    + "<path d='M18 0C8.1 0 0 8.1 0 18c0 13.5 18 28 18 28s18-14.5 18-28C36 8.1 27.9 0 18 0z' fill='" + MEO_COLORS[e.status] + "'/>"
     + "<circle cx='18' cy='17' r='7.5' fill='#ffffff'/></svg>";
   return { url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg), scaledSize: new google.maps.Size(size * 36 / 46, size), anchor: new google.maps.Point(size * 18 / 46, size) };
 }
