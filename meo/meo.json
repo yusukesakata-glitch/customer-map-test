@@ -36,23 +36,6 @@
    "tel": "0466-54-7491"
   },
   {
-   "address": "神奈川県川崎市川崎区砂子2-6-19 林ビル7F",
-   "aliases": [
-    "MUAH Lounge"
-   ],
-   "checked_at": "2026-11-27",
-   "maps_url": "https://www.google.com/maps/place/MUAH+Lounge/@35.53,139.7,15z/data=!4m6!3m5!1s0x6018610055b821f9:0xb4fde34474771cb2!8m2!3d35.5283912!4d139.7003289!16s%2Fg%2F11zyzk70q3?hl=ja",
-   "name": "MUAH lounge",
-   "note": "マップ住所は砂子2-6-45（番地相違）",
-   "prospect_id": "muah-lounge",
-   "r_code": null,
-   "rating": 3.0,
-   "rep_name": null,
-   "reviews": 2,
-   "status": "B",
-   "tel": "044-222-2070"
-  },
-  {
    "r_code": "R025190",
    "prospect_id": null,
    "name": "セバスチャン",
