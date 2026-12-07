@@ -154,7 +154,7 @@ const REP_ORDER = ["坂田悠介", "鬼沢汐音", "林聖也"];
 let db = [];
 let entries = [];        // 顧客分のみ（見込み除外）
 let matched = new Map(); // entry -> customer record | null
-let statusFilter = "ALL";
+let statusOn = new Set(["A", "B", "C"]);
 let repFilter = "全員";
 let query = "";
 let openKey = null;
@@ -253,10 +253,13 @@ function entryMatchesFilters(e) {
 }
 
 function visibleEntries() {
-  return entries.filter(e => {
-    if (statusFilter !== "ALL" && e.status !== statusFilter) return false;
-    return entryMatchesFilters(e);
-  });
+  return entries.filter(e => statusOn.has(e.status) && entryMatchesFilters(e));
+}
+
+function toggleStatus(st) {
+  if (statusOn.has(st)) { if (statusOn.size > 1) statusOn.delete(st); }
+  else statusOn.add(st);
+  renderAll();
 }
 
 function renderHeader() {
@@ -271,9 +274,9 @@ function renderHeader() {
   [["ALL", "すべて"], ["A", MEO_SHORT.A], ["B", MEO_SHORT.B], ["C", MEO_SHORT.C]].forEach(([st, label]) => {
     const b = document.createElement("button");
     b.dataset.st = st;
-    if (statusFilter === st) b.className = "on";
+    if (st === "ALL" ? statusOn.size === 3 : statusOn.has(st)) b.className = "on";
     b.innerHTML = esc(label) + " <b>" + c[st] + "</b>";
-    b.onclick = () => { statusFilter = (statusFilter === st) ? "ALL" : st; renderAll(); };
+    b.onclick = () => { if (st === "ALL") { statusOn = new Set(["A", "B", "C"]); renderAll(); } else toggleStatus(st); };
     seg.appendChild(b);
   });
   const reps = ["全員"].concat(REP_ORDER.filter(r => entries.some(e => e.rep_name === r)));
@@ -335,11 +338,11 @@ function renderList() {
     em.textContent = "該当する店舗がありません";
     v.appendChild(em);
   }
-  const groups = statusFilter === "ALL" ? ["A", "B", "C"] : [statusFilter];
+  const groups = ["A", "B", "C"].filter(st => statusOn.has(st));
   groups.forEach(st => {
     const rows = list.filter(e => e.status === st);
     if (!rows.length) return;
-    if (statusFilter === "ALL") {
+    if (groups.length > 1) {
       const sec = document.createElement("div");
       sec.className = "sec";
       sec.innerHTML = "<span class=\"dot\" style=\"background:" + MEO_COLORS[st] + "\"></span>" + esc(MEO_LABELS[st]) + "（" + rows.length + "件）";
@@ -376,7 +379,7 @@ function toggleDetail(btn, e) {
 }
 
 /* ===== 地図 ===== */
-let map = null, mapInitTried = false, markers = new Map(), mapStatusOff = new Set(), zoomMode = null;
+let map = null, mapInitTried = false, markers = new Map(), zoomMode = null;
 const wideMQ = window.matchMedia("(min-width: 900px)");
 function isWide() { return wideMQ.matches; }
 
@@ -419,9 +422,9 @@ function renderMapChips() {
   box.innerHTML = "";
   ["A", "B", "C"].forEach(st => {
     const b = document.createElement("button");
-    if (mapStatusOff.has(st)) b.className = "off";
+    if (!statusOn.has(st)) b.className = "off";
     b.innerHTML = esc(MEO_SHORT[st]) + " <b>" + c[st] + "</b>";
-    b.onclick = () => { if (mapStatusOff.has(st)) mapStatusOff.delete(st); else mapStatusOff.add(st); renderMapChips(); renderMarkers(); };
+    b.onclick = () => toggleStatus(st);
     box.appendChild(b);
   });
 }
@@ -433,8 +436,7 @@ function renderMarkers(fit) {
   const bounds = new google.maps.LatLngBounds();
   let n = 0;
   entries.forEach(e => {
-    if (mapStatusOff.has(e.status)) return;
-    if (isWide() && statusFilter !== "ALL" && e.status !== statusFilter) return;
+    if (!statusOn.has(e.status)) return;
     if (!entryMatchesFilters(e)) return;
     const rec = matched.get(e);
     if (!rec || rec.lat == null || rec.lng == null) return;
