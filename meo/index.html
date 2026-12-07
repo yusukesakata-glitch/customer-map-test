@@ -442,6 +442,45 @@ function fitAll() {
   else map.fitBounds(bounds, 60);
 }
 
+/* 駅名検索でその駅へ飛ぶ（顧客データの駅ごとの店舗座標の中央値＝駅周辺） */
+let stationIndex = null;
+function buildStationIndex() {
+  const groups = new Map();
+  db.forEach(r => {
+    if (!r.station || r.lat == null || r.lng == null) return;
+    const key = normalize(r.station).replace(/駅$/, "");
+    if (!key) return;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  });
+  stationIndex = new Map();
+  groups.forEach((recs, key) => {
+    const lats = recs.map(r => r.lat).sort((a, b) => a - b);
+    const lngs = recs.map(r => r.lng).sort((a, b) => a - b);
+    const mid = arr => arr[Math.floor(arr.length / 2)];
+    stationIndex.set(key, { lat: mid(lats), lng: mid(lngs) });
+  });
+}
+function flyToStation(q) {
+  if (!map || !stationIndex) return false;
+  const key = normalize(q || "").replace(/駅$/, "");
+  if (!key) return false;
+  let hit = stationIndex.get(key);
+  if (!hit) {
+    const cands = [...stationIndex.keys()].filter(k => k.startsWith(key));
+    if (cands.length === 1) hit = stationIndex.get(cands[0]);
+  }
+  if (!hit) return false;
+  map.panTo({ lat: hit.lat, lng: hit.lng });
+  map.setZoom(15);
+  return true;
+}
+let flyTimer = null;
+function scheduleFly() {
+  clearTimeout(flyTimer);
+  flyTimer = setTimeout(() => flyToStation(query), 600);
+}
+
 function closeSheet() {
   const sheet = document.getElementById("sheet");
   if (sheet) sheet.classList.remove("open");
@@ -537,8 +576,8 @@ function switchTab(which) {
   else { closeSheet(); renderList(); }
 }
 const qMapEl = document.getElementById("qMap");
-qMapEl.addEventListener("input", ev => { query = ev.target.value; document.getElementById("q").value = query; renderMarkers(false); renderList(); });
-qMapEl.addEventListener("change", () => { if (query) renderMarkers(true); });
+qMapEl.addEventListener("input", ev => { query = ev.target.value; document.getElementById("q").value = query; renderMarkers(false); renderList(); scheduleFly(); });
+qMapEl.addEventListener("change", () => { if (query && !flyToStation(query)) renderMarkers(true); });
 const repMapEl = document.getElementById("repMap");
 ["全員"].concat(REP_ORDER).forEach(r => { const o = document.createElement("option"); o.value = r; o.textContent = r === "全員" ? "担当：全員" : r; repMapEl.appendChild(o); });
 repMapEl.addEventListener("change", () => { repFilter = repMapEl.value; renderAll(); });
@@ -550,7 +589,7 @@ wideMQ.addEventListener("change", ev => {
 });
 document.getElementById("tabList").onclick = () => switchTab("list");
 document.getElementById("tabMap").onclick = () => switchTab("map");
-document.getElementById("q").addEventListener("input", ev => { query = ev.target.value; renderList(); });
+document.getElementById("q").addEventListener("input", ev => { query = ev.target.value; qMapEl.value = query; renderList(); if (map) renderMarkers(false); scheduleFly(); });
 
 function renderAll() { renderHeader(); renderList(); if (map) { renderMapChips(); renderMarkers(); } }
 
@@ -563,6 +602,7 @@ function renderSkeleton() {
 (async function boot() {
   renderSkeleton();
   loadDB();
+  buildStationIndex();
   try {
     const r = await fetch("meo.json", { cache: "no-cache" });
     const data = await r.json();
