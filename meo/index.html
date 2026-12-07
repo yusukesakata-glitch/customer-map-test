@@ -101,9 +101,24 @@
   .sheet .btns a, .sheet .btns button { flex: 1; text-align: center; border-radius: 8px; padding: 8px 0; font-weight: 700; font-size: 12.5px; text-decoration: none; cursor: pointer; font-family: inherit; border: none; }
   .sheet .gbtn { background: var(--navy); color: #fff; }
   .sheet .mbtn { background: #fff; color: var(--navy); border: 1.5px solid var(--border) !important; }
+  /* ===== レイアウト（PCは一覧＋地図の2カラム） ===== */
+  #wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #side { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .fitbtn { position: absolute; top: 98px; right: 10px; z-index: 5; background: #fff; border: none; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 800; color: #44536a; box-shadow: 0 2px 6px rgba(0,0,0,.15); cursor: pointer; font-family: inherit; }
+  @media (min-width: 900px) {
+    #wrap { flex-direction: row; }
+    #side { flex: none; width: 400px; border-right: 1px solid #e4eaf0; display: flex !important; }
+    #viewMap { display: block !important; }
+    .tabbar { display: none; }
+    .mchips, .msearch { display: none; }
+    .fitbtn { top: 10px; }
+    .sheet { left: auto; width: 380px; right: 12px; bottom: 12px; }
+  }
 </style>
 </head>
 <body>
+  <div id="wrap">
+  <div id="side">
   <div class="appbar" id="appbar">
     <div class="t"><span class="prog" id="prog"></span><span class="pct" id="progpct"></span></div><div class="pbar"><div id="pbarfill"></div></div>
     <div class="seg" id="seg"></div>
@@ -112,12 +127,15 @@
   </div>
 
   <div id="viewList"></div>
+  </div>
 
   <div id="viewMap">
     <div id="map"></div>
     <div class="mchips" id="mapChips"></div>
     <div class="msearch"><input type="search" id="qMap" placeholder="店名・駅名で検索"><select id="repMap"></select></div>
+    <button class="fitbtn" id="fitBtn" type="button">全体を表示</button>
     <div class="sheet" id="sheet"></div>
+  </div>
   </div>
 
   <nav class="tabbar">
@@ -358,7 +376,9 @@ function toggleDetail(btn, e) {
 }
 
 /* ===== 地図 ===== */
-let map = null, mapInitTried = false, markers = new Map(), mapStatusOff = new Set();
+let map = null, mapInitTried = false, markers = new Map(), mapStatusOff = new Set(), zoomMode = null;
+const wideMQ = window.matchMedia("(min-width: 900px)");
+function isWide() { return wideMQ.matches; }
 
 function pinIcon(e, sel) {
   const size = sel ? 46 : 32;
@@ -367,6 +387,14 @@ function pinIcon(e, sel) {
     + "<circle cx='18' cy='17' r='7.5' fill='#ffffff'/></svg>";
   return { url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg), scaledSize: new google.maps.Size(size * 36 / 46, size), anchor: new google.maps.Point(size * 18 / 46, size) };
 }
+
+function dotIcon(e) {
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'>"
+    + "<circle cx='7' cy='7' r='5.5' fill='" + MEO_COLORS[e.status] + "' stroke='#ffffff' stroke-width='1.5'/></svg>";
+  return { url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg), scaledSize: new google.maps.Size(14, 14), anchor: new google.maps.Point(7, 7) };
+}
+function iconMode() { return (map && map.getZoom() >= 13) ? "pin" : "dot"; }
+function currentIcon(e, sel) { return (sel || iconMode() === "pin") ? pinIcon(e, sel) : dotIcon(e); }
 
 function renderMapChips() {
   const c = counts();
@@ -389,17 +417,29 @@ function renderMarkers(fit) {
   let n = 0;
   entries.forEach(e => {
     if (mapStatusOff.has(e.status)) return;
+    if (isWide() && statusFilter !== "ALL" && e.status !== statusFilter) return;
     if (!entryMatchesFilters(e)) return;
     const rec = matched.get(e);
     if (!rec || rec.lat == null || rec.lng == null) return;
     const key = entryKey(e);
-    const m = new google.maps.Marker({ position: { lat: rec.lat, lng: rec.lng }, map, icon: pinIcon(e, key === selectedKey), zIndex: key === selectedKey ? 999 : 1 });
+    const m = new google.maps.Marker({ position: { lat: rec.lat, lng: rec.lng }, map, icon: currentIcon(e, key === selectedKey), zIndex: key === selectedKey ? 999 : 1 });
     m.addListener("click", () => selectEntry(e, false));
     markers.set(key, m);
     bounds.extend(m.getPosition());
     n++;
   });
-  if (n && fit !== false && !selectedKey) map.fitBounds(bounds, 60);
+  if (fit === true && n && !selectedKey) {
+    if (n === 1) { map.setZoom(15); map.panTo(bounds.getCenter()); }
+    else map.fitBounds(bounds, 60);
+  }
+}
+
+function fitAll() {
+  if (!map || !markers.size) return;
+  const bounds = new google.maps.LatLngBounds();
+  markers.forEach(m => bounds.extend(m.getPosition()));
+  if (markers.size === 1) { map.setZoom(15); map.panTo(bounds.getCenter()); }
+  else map.fitBounds(bounds, 60);
 }
 
 function closeSheet() {
@@ -409,7 +449,7 @@ function closeSheet() {
     selectedKey = null;
     markers.forEach((m, k) => {
       const ent = entries.find(x => entryKey(x) === k);
-      if (ent) { m.setIcon(pinIcon(ent, false)); m.setZIndex(1); }
+      if (ent) { m.setIcon(currentIcon(ent, false)); m.setZIndex(1); }
     });
   }
 }
@@ -419,7 +459,7 @@ function selectEntry(e, pan) {
   const rec = matched.get(e);
   markers.forEach((m, k) => {
     const ent = entries.find(x => entryKey(x) === k);
-    if (ent) { m.setIcon(pinIcon(ent, k === selectedKey)); m.setZIndex(k === selectedKey ? 999 : 1); }
+    if (ent) { m.setIcon(currentIcon(ent, k === selectedKey)); m.setZIndex(k === selectedKey ? 999 : 1); }
   });
   if (!rec) return;
   const sheet = document.getElementById("sheet");
@@ -461,7 +501,14 @@ function initMap() {
     return;
   }
   window.__meoMapInit = () => {
-    map = new google.maps.Map(document.getElementById("map"), { center: { lat: 35.62, lng: 139.65 }, zoom: 11, mapTypeControl: false, streetViewControl: false, fullscreenControl: false, zoomControl: true, gestureHandling: "greedy" });
+    map = new google.maps.Map(document.getElementById("map"), { center: { lat: 35.64, lng: 139.72 }, zoom: isWide() ? 10 : 9, mapTypeControl: false, streetViewControl: false, fullscreenControl: false, zoomControl: true, gestureHandling: "greedy" });
+    zoomMode = iconMode();
+    map.addListener("zoom_changed", () => {
+      const m = iconMode();
+      if (m === zoomMode) return;
+      zoomMode = m;
+      markers.forEach((mk, k) => { const ent = entries.find(x => entryKey(x) === k); if (ent) mk.setIcon(currentIcon(ent, k === selectedKey)); });
+    });
     map.addListener("click", () => closeSheet());
     renderMapChips();
     renderMarkers();
@@ -482,9 +529,8 @@ function initMap() {
 /* ===== タブ・全体描画 ===== */
 function switchTab(which) {
   const isList = which === "list";
-  document.getElementById("viewList").style.display = isList ? "" : "none";
+  document.getElementById("side").style.display = isList ? "" : "none";
   document.getElementById("viewMap").style.display = isList ? "none" : "block";
-  document.getElementById("appbar").style.display = isList ? "" : "none";
   document.getElementById("tabList").className = isList ? "on" : "";
   document.getElementById("tabMap").className = isList ? "" : "on";
   if (!isList) { initMap(); if (map) { google.maps.event.trigger(map, "resize"); renderMarkers(); } }
@@ -492,11 +538,16 @@ function switchTab(which) {
 }
 const qMapEl = document.getElementById("qMap");
 qMapEl.addEventListener("input", ev => { query = ev.target.value; document.getElementById("q").value = query; renderMarkers(false); renderList(); });
-qMapEl.addEventListener("change", () => renderMarkers(true));
+qMapEl.addEventListener("change", () => { if (query) renderMarkers(true); });
 const repMapEl = document.getElementById("repMap");
 ["全員"].concat(REP_ORDER).forEach(r => { const o = document.createElement("option"); o.value = r; o.textContent = r === "全員" ? "担当：全員" : r; repMapEl.appendChild(o); });
 repMapEl.addEventListener("change", () => { repFilter = repMapEl.value; renderAll(); });
 
+document.getElementById("fitBtn").onclick = fitAll;
+wideMQ.addEventListener("change", ev => {
+  if (ev.matches) initMap();
+  if (map) { google.maps.event.trigger(map, "resize"); renderMarkers(); }
+});
 document.getElementById("tabList").onclick = () => switchTab("list");
 document.getElementById("tabMap").onclick = () => switchTab("map");
 document.getElementById("q").addEventListener("input", ev => { query = ev.target.value; renderList(); });
@@ -519,6 +570,7 @@ function renderSkeleton() {
   } catch (e) { entries = []; }
   buildMatches();
   renderAll();
+  if (isWide()) initMap();
 })();
 </script>
 </body>
