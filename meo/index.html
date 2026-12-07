@@ -381,7 +381,7 @@ const wideMQ = window.matchMedia("(min-width: 900px)");
 function isWide() { return wideMQ.matches; }
 
 function pinIcon(e, sel) {
-  const size = sel ? 46 : 32;
+  const size = sel ? 54 : 32;
   const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='36' height='46' viewBox='0 0 36 46'>"
     + "<path d='M18 0C8.1 0 0 8.1 0 18c0 13.5 18 28 18 28s18-14.5 18-28C36 8.1 27.9 0 18 0z' fill='" + MEO_COLORS[e.status] + "'/>"
     + "<circle cx='18' cy='17' r='7.5' fill='#ffffff'/></svg>";
@@ -395,6 +395,23 @@ function dotIcon(e) {
 }
 function iconMode() { return (map && map.getZoom() >= 13) ? "pin" : "dot"; }
 function currentIcon(e, sel) { return (sel || iconMode() === "pin") ? pinIcon(e, sel) : dotIcon(e); }
+
+/* 選択中のピンを目立たせる波紋リング */
+let ringMarker = null;
+function ringIcon() {
+  const ring = begin => "<circle cx='48' cy='48' r='10' fill='none' stroke='#D9A94A' stroke-width='3'>"
+    + "<animate attributeName='r' values='10;42' dur='1.4s'" + (begin ? " begin='" + begin + "'" : "") + " repeatCount='indefinite'/>"
+    + "<animate attributeName='stroke-opacity' values='0.9;0' dur='1.4s'" + (begin ? " begin='" + begin + "'" : "") + " repeatCount='indefinite'/></circle>";
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'>" + ring("") + ring("0.7s") + "</svg>";
+  return { url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg), scaledSize: new google.maps.Size(96, 96), anchor: new google.maps.Point(48, 48) };
+}
+function showRing(lat, lng) {
+  if (!map) return;
+  if (!ringMarker) ringMarker = new google.maps.Marker({ icon: ringIcon(), zIndex: 998, clickable: false });
+  ringMarker.setPosition({ lat, lng });
+  ringMarker.setMap(map);
+}
+function hideRing() { if (ringMarker) ringMarker.setMap(null); }
 
 function renderMapChips() {
   const c = counts();
@@ -422,12 +439,14 @@ function renderMarkers(fit) {
     const rec = matched.get(e);
     if (!rec || rec.lat == null || rec.lng == null) return;
     const key = entryKey(e);
-    const m = new google.maps.Marker({ position: { lat: rec.lat, lng: rec.lng }, map, icon: currentIcon(e, key === selectedKey), zIndex: key === selectedKey ? 999 : 1 });
+    const m = new google.maps.Marker({ position: { lat: rec.lat, lng: rec.lng }, map, icon: currentIcon(e, key === selectedKey), zIndex: key === selectedKey ? 999 : 1, opacity: selectedKey && key !== selectedKey ? 0.45 : 1 });
     m.addListener("click", () => selectEntry(e, false));
     markers.set(key, m);
     bounds.extend(m.getPosition());
     n++;
   });
+  if (selectedKey && markers.has(selectedKey)) { const pos = markers.get(selectedKey).getPosition(); showRing(pos.lat(), pos.lng()); }
+  else hideRing();
   if (fit === true && n && !selectedKey) {
     if (n === 1) { map.setZoom(15); map.panTo(bounds.getCenter()); }
     else map.fitBounds(bounds, 60);
@@ -486,9 +505,11 @@ function closeSheet() {
   if (sheet) sheet.classList.remove("open");
   if (selectedKey) {
     selectedKey = null;
+    hideRing();
     markers.forEach((m, k) => {
       const ent = entries.find(x => entryKey(x) === k);
       if (ent) { m.setIcon(currentIcon(ent, false)); m.setZIndex(1); }
+      m.setOpacity(1);
     });
   }
 }
@@ -499,8 +520,10 @@ function selectEntry(e, pan) {
   markers.forEach((m, k) => {
     const ent = entries.find(x => entryKey(x) === k);
     if (ent) { m.setIcon(currentIcon(ent, k === selectedKey)); m.setZIndex(k === selectedKey ? 999 : 1); }
+    m.setOpacity(k === selectedKey ? 1 : 0.45);
   });
-  if (!rec) return;
+  if (!rec) { hideRing(); return; }
+  if (rec.lat != null) showRing(rec.lat, rec.lng);
   const sheet = document.getElementById("sheet");
   sheet.innerHTML = "<div class=\"grab\"></div>"
     + "<div class=\"sh\"><span class=\"bdg\" style=\"background:" + MEO_PILL[e.status].bg + ";color:" + MEO_PILL[e.status].fg + "\">" + esc(MEO_SHORT[e.status]) + "</span>"
@@ -518,7 +541,11 @@ function selectEntry(e, pan) {
     }, 60);
   };
   sheet.classList.add("open");
-  if (pan && map) { map.setZoom(17); map.panTo({ lat: rec.lat, lng: rec.lng }); }
+  if (pan && map) {
+    map.setZoom(17);
+    map.panTo({ lat: rec.lat, lng: rec.lng });
+    setTimeout(() => { if (map) map.panBy(isWide() ? 150 : 0, isWide() ? 80 : 120); }, 380);
+  }
 }
 
 function showOnMap(e) {
