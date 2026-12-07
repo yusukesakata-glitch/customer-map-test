@@ -150,6 +150,7 @@ const MEO_PILL = { A: { bg: "#ECEEF1", fg: "#444444" }, B: { bg: "#FBF3DF", fg: 
 const MEO_LABELS = { A: "掲載なし", B: "オーナー未登録", C: "オーナー登録済み" };
 const MEO_SHORT = { A: "掲載なし", B: "オーナー未登録", C: "登録済み" };
 const REP_ORDER = ["坂田悠介", "鬼沢汐音", "林聖也"];
+const EMBEDDED_MAP_KEY = ""; // チーム共有用・参照元制限付きキーをここに入れる
 
 let db = [];
 let entries = [];        // 顧客分のみ（見込み除外）
@@ -560,7 +561,7 @@ function initMap() {
   if (mapInitTried) return;
   mapInitTried = true;
   const area = document.getElementById("viewMap");
-  const key = (() => { try { return localStorage.getItem("map_apiKey"); } catch (e) { return null; } })();
+  const key = (() => { try { return localStorage.getItem("map_apiKey"); } catch (e) { return null; } })() || EMBEDDED_MAP_KEY;
   if (!key) {
     const msg = document.createElement("div");
     msg.className = "mapmsg";
@@ -631,6 +632,13 @@ function renderSkeleton() {
 (async function boot() {
   renderSkeleton();
   loadDB();
+  if (!db.length) {
+    try {
+      const fr = await fetch("fallback.json", { cache: "no-cache" });
+      const fdata = await fr.json();
+      if (Array.isArray(fdata)) db = fdata;
+    } catch (e) { /* 同梱データなしでも一覧は出す */ }
+  }
   buildStationIndex();
   try {
     const r = await fetch("meo.json", { cache: "no-cache" });
