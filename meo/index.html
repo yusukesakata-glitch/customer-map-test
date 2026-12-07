@@ -564,7 +564,7 @@ function initMap() {
   if (!key) {
     const msg = document.createElement("div");
     msg.className = "mapmsg";
-    msg.innerHTML = "地図のAPIキーが未設定です。<br>顧客マップの設定でキーを保存すると、ここでも使えます。";
+    msg.innerHTML = "地図のAPIキーが未設定です。<br><a href=\"../\" style=\"color:#163B5B;font-weight:700\">顧客マップ</a>の設定でキーを保存すると、ここでも使えます。<br>顧客データも同じ場所で取り込んでください。";
     area.appendChild(msg);
     return;
   }
